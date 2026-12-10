@@ -96,7 +96,7 @@ header h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.02em}
   background:transparent;color:inherit;font:700 10.5px var(--sans);cursor:pointer}
 
 /* ---- Cards ---- */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
 .cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .card h2{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:700}
 
@@ -152,28 +152,28 @@ header h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.02em}
 .ex.st-done{border-color:var(--line-strong);background:var(--surface)}
 .ex.st-skip{opacity:.78}
 .ex[open]{border-color:var(--navy);background:var(--surface);box-shadow:0 2px 10px rgba(16,28,46,.06)}
-.ex>summary.top{list-style:none;cursor:pointer;padding:12px 13px;display:flex;justify-content:space-between;
-  align-items:center;gap:8px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.ex>summary.top{list-style:none;cursor:pointer;padding:11px 11px;display:flex;justify-content:space-between;
+  align-items:center;gap:6px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .ex>summary.top::-webkit-details-marker{display:none}
-.ex .hd{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto}
-.ex .sbadge{flex:0 0 20px;width:20px;height:20px;border-radius:50%;border:1.8px solid var(--line-strong);
-  display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:transparent;
+.ex .hd{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.ex .sbadge{flex:0 0 19px;width:19px;height:19px;border-radius:50%;border:1.8px solid var(--line-strong);
+  display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:transparent;
   background:var(--surface);transition:all .14s ease}
 .ex .sbadge.on{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
 .ex .sbadge.off{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
-.ex .nm{font-weight:700;font-size:14.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ex .nm .st{color:var(--accent);font-size:12.5px;margin-left:2px}
-.ex .sumright{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-variant-numeric:tabular-nums}
-.ex .sumval{font-size:12px;color:var(--muted);font-weight:600;text-align:right}
-.ex .sumval.cur{font-size:13px;font-weight:800;color:var(--ink)}
-.ex .sumval.skip{font-size:11.5px;font-weight:700;color:var(--warn);background:var(--warn-soft);padding:2px 7px;border-radius:6px}
-.dpill{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;letter-spacing:-.01em;white-space:nowrap}
+.ex .nm{font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex .nm .st{color:var(--accent);font-size:12px;margin-left:2px}
+.ex .sumright{display:flex;align-items:center;gap:5px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.ex .sumval{font-size:11.5px;color:var(--muted);font-weight:600;text-align:right;white-space:nowrap}
+.ex .sumval.cur{font-size:12.5px;font-weight:800;color:var(--ink)}
+.ex .sumval.skip{font-size:11px;font-weight:700;color:var(--warn);background:var(--warn-soft);padding:2px 6px;border-radius:6px}
+.dpill{font-size:10.5px;font-weight:800;padding:2px 5px;border-radius:6px;letter-spacing:-.01em;white-space:nowrap}
 .dpill.up{background:var(--ok-soft);color:var(--ok)}
 .dpill.dn{background:var(--field);color:var(--muted)}
-.ex .chev{flex:0 0 auto;color:var(--faint);font-size:10px;transition:transform .15s ease;margin-left:2px}
+.ex .chev{flex:0 0 auto;color:var(--faint);font-size:9.5px;transition:transform .15s ease;margin-left:1px}
 .ex[open] .chev{transform:rotate(90deg);color:var(--navy)}
 
-.exbody{padding:0 13px 13px;border-top:1px solid var(--line)}
+.exbody{padding:0 11px 12px;border-top:1px solid var(--line)}
 .exmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0 10px;flex-wrap:wrap}
 .metaleft{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .goalpill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;
@@ -187,18 +187,19 @@ header h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.02em}
 
 /* ---- Steppers & Controls ---- */
 .row{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
-.sq{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--field);
-  color:var(--ink);font-size:19px;font-weight:600;line-height:1;cursor:pointer;flex:0 0 auto;
+.sq{width:36px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--field);
+  color:var(--ink);font-size:18px;font-weight:600;line-height:1;cursor:pointer;flex:0 0 auto;padding:0;
   box-shadow:var(--btn-shadow);transition:transform .07s ease}
 .sq:active{background:var(--navy);border-color:var(--navy);color:var(--navy-ink);transform:scale(.93)}
 .fld{flex:0 1 calc(50% - 4px);min-width:0;display:flex;flex-direction:column;gap:4px}
 .fld.wide{flex:0 0 100%}
+.fld.wide .fbar .sq{flex:0 0 44px;width:44px}
 .sq,.rnd{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .brk{flex:0 0 100%;height:0}
 .flab{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.05em;padding-left:2px}
 .fbar{display:flex;align-items:center;gap:4px}
-.fbar .sq{flex:0 0 40px;width:40px}
-.num{flex:1 1 auto;min-width:0;text-align:center;font-weight:800;font-size:17px;
+.fbar .sq{flex:0 0 34px;width:34px}
+.num{flex:1 1 auto;min-width:0;text-align:center;font-weight:800;font-size:16px;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .num small{font-size:10.5px;color:var(--muted);font-weight:600;margin-left:2px}
 .bwbar{height:42px;display:flex;align-items:center;justify-content:center;border-radius:10px;
@@ -954,35 +955,34 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         else refreshCardSummary();
       }
 
-      if(ex.steps){
-        d.dataset.kg="0";
-      }else if(ex.step>0){
-        var fw=stepper({label:"重量",value:kg,step:ex.step,min:0,max:200,unit:"kg",
-          aria:ex.n+" の重量",mark:touch,onChange:function(v,init){d.dataset.kg=v;if(!init)refreshCardSummary()}});
-        row.appendChild(fw); flds.push(fw);
-      }else{
-        var f=document.createElement("div"); f.className="fld";
-        var l=document.createElement("span"); l.className="flab"; l.textContent="重量";
-        var bb=document.createElement("div"); bb.className="bwbar"; bb.textContent="自重";
-        f.appendChild(l); f.appendChild(bb); row.appendChild(f); flds.push(f);
-        d.dataset.kg="0";
-      }
-
-      var fd=document.createElement("div"); fd.className="fld act"+(ex.steps?" wide":"");
+      var fd=document.createElement("div"); fd.className="fld act wide";
       var ld=document.createElement("span"); ld.className="flab"; ld.textContent="実施";
       var pair=document.createElement("div"); pair.className="did";
       var yes=document.createElement("button"); yes.type="button"; yes.className="yes";
-      yes.textContent="やった"; yes.setAttribute("aria-pressed","false");
+      yes.textContent="✓ やった"; yes.setAttribute("aria-pressed","false");
       yes.setAttribute("aria-label",ex.n+" をやった");
       var no=document.createElement("button"); no.type="button"; no.className="no";
-      no.textContent="未実施"; no.setAttribute("aria-pressed","false");
+      no.textContent="− 未実施"; no.setAttribute("aria-pressed","false");
       no.setAttribute("aria-label",ex.n+" はやっていない");
       pair.appendChild(yes); pair.appendChild(no);
       fd.appendChild(ld); fd.appendChild(pair); row.appendChild(fd);
       yes.addEventListener("click",function(){ dirty=true; d.dataset.edited="1"; setDid(d.dataset.did==="1"?0:1) });
       no.addEventListener("click",function(){ dirty=true; d.dataset.edited="1"; setDid(d.dataset.did==="2"?0:2) });
 
-      var brk=document.createElement("div"); brk.className="brk"; row.appendChild(brk);
+      if(ex.steps){
+        d.dataset.kg="0";
+      }else if(ex.step>0){
+        var fw=stepper({label:"重量",value:kg,step:ex.step,min:0,max:200,unit:"kg",wide:true,
+          aria:ex.n+" の重量",mark:touch,onChange:function(v,init){d.dataset.kg=v;if(!init)refreshCardSummary()}});
+        row.appendChild(fw); flds.push(fw);
+      }else{
+        var f=document.createElement("div"); f.className="fld wide";
+        var l=document.createElement("span"); l.className="flab"; l.textContent="重量";
+        var bb=document.createElement("div"); bb.className="bwbar"; bb.textContent="自重";
+        f.appendChild(l); f.appendChild(bb); row.appendChild(f); flds.push(f);
+        d.dataset.kg="0";
+      }
+
       if(ex.steps){
         var sv=[];
         ex.steps.forEach(function(s,i){
