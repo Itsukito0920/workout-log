@@ -177,8 +177,9 @@ header h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.02em}
 .exmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0 10px;flex-wrap:wrap}
 .metaleft{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .goalpill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;
-  padding:3px 8px;border-radius:6px;background:var(--navy-soft);color:var(--navy);font-variant-numeric:tabular-nums}
+  padding:3px 8px;border-radius:6px;background:var(--field);color:var(--muted);font-variant-numeric:tabular-nums}
 .goalpill.hit{background:var(--ok-soft);color:var(--ok)}
+.goaltip{font-size:11.5px;color:var(--muted);line-height:1.45;margin:-2px 0 9px;padding-left:2px}
 .prevref{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .vidlink{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:7px;
   background:var(--accent-soft);color:var(--accent);font:700 11px var(--sans);text-decoration:none;
@@ -502,7 +503,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   var targetDateObj=new Date(realNow.getFullYear(),realNow.getMonth(),realNow.getDate());
   var today=key(targetDateObj), dow=targetDateObj.getDay();
 
-  var rawState={weights:[],sessions:[],runs:[],monthly:[]};
+  var rawState={weights:[],sessions:[],runs:[],monthly:[],targets:{PUSH:{},PULL:{}}};
+  var targets={PUSH:{},PULL:{}};
   var menu=null, weight=65.0;
   var last={PUSH:null,PULL:null};
   var mine={PUSH:null,PULL:null};
@@ -698,6 +700,10 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     var s=mine[menu]; if(!s||!s.items) return null;
     return s.items[ex.k]||null;
   }
+  function targetOf(ex){
+    var mMap = targets && targets[menu];
+    return (mMap && mMap[ex.k]) ? mMap[ex.k] : null;
+  }
   function fmtCircuit(ex,it){
     return (ex.steps||[]).map(function(s,i){
       var v=(it.reps||[])[i];
@@ -862,12 +868,11 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       sumRight.appendChild(sumVal); sumRight.appendChild(dPill); sumRight.appendChild(cv);
       top.appendChild(hd); top.appendChild(sumRight); d.appendChild(top);
 
-      /* カード本体: 上段に「目標レンジ＋前回参照＋フォーム動画ボタン」、下段にステッパー */
+      /* カード本体: 上段に「次回目標（緑バッジ）＋前回参照＋フォーム動画ボタン」と根拠メモ、下段にステッパー */
       var body=document.createElement("div"); body.className="exbody";
       var meta=document.createElement("div"); meta.className="exmeta";
       var metaL=document.createElement("div"); metaL.className="metaleft";
       var goalPill=document.createElement("span"); goalPill.className="goalpill";
-      goalPill.textContent=ex.goal||"";
       var prevRef=document.createElement("span"); prevRef.className="prevref";
       prevRef.textContent=fmtPrev(p,ex);
       metaL.appendChild(goalPill); metaL.appendChild(prevRef);
@@ -880,6 +885,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         meta.appendChild(vidA);
       }
       body.appendChild(meta);
+      var goalTip=document.createElement("div"); goalTip.className="goaltip"; goalTip.hidden=true;
+      body.appendChild(goalTip);
 
       var row=document.createElement("div"); row.className="row";
       var flds=[];
@@ -887,6 +894,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       function refreshCardSummary(){
         var v = parseInt(d.dataset.did||"0",10);
         var pNow = prevOf(ex);
+        var tNow = targetOf(ex);
         prevRef.textContent = fmtPrev(pNow, ex);
         d.classList.toggle("st-done", v===1);
         d.classList.toggle("st-skip", v===2);
@@ -898,13 +906,20 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         var curSet = parseInt(d.dataset.set,10)||0;
         var curSteps = (d.dataset.steps||"").split(",").map(function(x){return parseInt(x,10)||0});
 
-        /* 目標上限クリア時のハイライト */
-        if(!ex.steps && ex.repMax && curRep>=ex.repMax && curSet>=(ex.sets||1) && v===1){
+        /* シートの「次回目標」タブに書かれた目標のみを緑バッジで表示する（自動計算はしない） */
+        if(tNow && tNow.goal){
           goalPill.className="goalpill hit";
-          goalPill.textContent=ex.goal+" ✓上限";
+          goalPill.textContent=tNow.goal;
+          if(tNow.tip){
+            goalTip.textContent=tNow.tip;
+            goalTip.hidden=false;
+          }else{
+            goalTip.hidden=true;
+          }
         }else{
           goalPill.className="goalpill";
-          goalPill.textContent=ex.goal||"";
+          goalPill.textContent="目標 未設定";
+          goalTip.hidden=true;
         }
 
         if(v===2){
@@ -1223,11 +1238,12 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 
   /* ---- state 投影 ---- */
   function mergedState(){
-    var st = JSON.parse(JSON.stringify(rawState || {weights:[],sessions:[],runs:[],monthly:[]}));
+    var st = JSON.parse(JSON.stringify(rawState || {weights:[],sessions:[],runs:[],monthly:[],targets:{PUSH:{},PULL:{}}}));
     st.weights  = st.weights  || [];
     st.sessions = st.sessions || [];
     st.runs     = st.runs     || [];
     st.monthly  = st.monthly  || [];
+    st.targets  = st.targets  || {PUSH:{},PULL:{}};
 
     var q = getQueue();
     q.forEach(function(entry){
@@ -1258,6 +1274,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   function applyStateToUI(){
     var st = mergedState();
     cachedWeightsForStats = st.weights;
+    targets = st.targets || {PUSH:{},PULL:{}};
 
     runs={}; rLast=null;
     st.runs.forEach(function(v){
