@@ -1,4 +1,4 @@
-const CACHE_NAME = "workout-morning-pwa-v1";
+const CACHE_NAME = "workout-morning-pwa-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -36,10 +36,8 @@ self.addEventListener("fetch", function(event) {
   var req = event.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
-  // GAS API や外部オリジンへの通信はキャッシュせずそのまま通す
   if (url.origin !== self.location.origin) return;
 
-  // 画面本体はネットワーク優先＋オフライン時は即キャッシュ返し（更新がすぐ反映されつつ圏外でも起動する）
   event.respondWith(
     fetch(req).then(function(res) {
       if (res && res.status === 200) {

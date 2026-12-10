@@ -6,194 +6,285 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="朝の記録">
-<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#12161C" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F4F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1218" media="(prefers-color-scheme: dark)">
 <title>筋トレ 朝の記録</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
-/* Layout: one column of cards, sticky save bar; navy/ember palette carried over from the printed guide. */
 :root{
-  --bg:#F4F5F7; --surface:#FFFFFF; --line:#DEE2E8;
-  --ink:#1B1F26; --muted:#5A6675;
-  --navy:#16314F; --accent:#C2560F; --ok:#1F6B45; --warn:#A82121;
-  --field:#F7F8FA;
-  --r:12px;
+  --bg:#F2F4F8;
+  --surface:#FFFFFF;
+  --surface2:#F7F9FC;
+  --field:#EEF2F7;
+  --line:#DFE5EE;
+  --line-strong:#CBD4E1;
+  --ink:#141922;
+  --muted:#5B6778;
+  --faint:#8B97A8;
+  --navy:#16314F;
+  --navy-soft:rgba(22,49,79,.09);
+  --navy-ink:#FFFFFF;
+  --accent:#C2560F;
+  --accent-soft:rgba(194,86,15,.11);
+  --ok:#186A42;
+  --ok-soft:rgba(24,106,66,.12);
+  --warn:#AF2323;
+  --warn-soft:rgba(175,35,35,.11);
+  --shadow:0 1px 2px rgba(16,28,46,.04), 0 8px 24px rgba(16,28,46,.04);
+  --btn-shadow:0 1px 2px rgba(16,28,46,.06);
+  --r:16px;
   --sans:"Inter",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#12161C; --surface:#1A2029; --line:#2C343F;
-  --ink:#E8ECF2; --muted:#96A1B0;
-  --navy:#7FA6D4; --accent:#F08A3C; --ok:#4FBF86; --warn:#E36A6A;
-  --field:#131922;
+  --bg:#0E1218;
+  --surface:#161C25;
+  --surface2:#1B222D;
+  --field:#10151D;
+  --line:#26303E;
+  --line-strong:#344153;
+  --ink:#EDF1F7;
+  --muted:#95A1B3;
+  --faint:#687588;
+  --navy:#6E9ED4;
+  --navy-soft:rgba(110,158,212,.15);
+  --navy-ink:#0D1520;
+  --accent:#F08A3C;
+  --accent-soft:rgba(240,138,60,.15);
+  --ok:#49C184;
+  --ok-soft:rgba(73,193,132,.15);
+  --warn:#EC6B6B;
+  --warn-soft:rgba(236,107,107,.16);
+  --shadow:0 1px 2px rgba(0,0,0,.28), 0 10px 28px rgba(0,0,0,.22);
+  --btn-shadow:0 1px 2px rgba(0,0,0,.3);
   color-scheme:dark;
 }}
-:root[data-theme="dark"]{
-  --bg:#12161C; --surface:#1A2029; --line:#2C343F;
-  --ink:#E8ECF2; --muted:#96A1B0;
-  --navy:#7FA6D4; --accent:#F08A3C; --ok:#4FBF86; --warn:#E36A6A;
-  --field:#131922;
-  color-scheme:dark;
-}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);margin:0;
-  padding-top:max(20px,calc(env(safe-area-inset-top,0px) + 12px));
-  padding-left:max(16px,env(safe-area-inset-left,0px));
-  padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));
-  line-height:1.55;-webkit-text-size-adjust:100%}
-.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);margin:0;
+  padding-top:max(16px,calc(env(safe-area-inset-top,0px) + 10px));
+  padding-left:max(15px,env(safe-area-inset-left,0px));
+  padding-right:max(15px,env(safe-area-inset-right,0px));
+  padding-bottom:calc(108px + env(safe-area-inset-bottom,0px));
+  line-height:1.5;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 
-header .toprow{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header .d{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
-header .dnav{display:flex;align-items:center;gap:6px}
-header .dbtn{height:28px;min-width:28px;padding:0 8px;border-radius:7px;border:1px solid var(--line);
-  background:var(--surface);color:var(--muted);font:600 12px var(--sans);cursor:pointer;
+/* ---- Header ---- */
+header{padding:2px 2px 4px}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--accent);font-weight:700}
+.eyebrow::before{content:"";width:18px;height:2.5px;border-radius:2px;background:var(--accent);display:inline-block}
+.dnav{display:flex;align-items:center;gap:5px}
+.dbtn{height:28px;padding:0 9px;border-radius:8px;border:1px solid var(--line);
+  background:var(--surface);color:var(--muted);font:600 11.5px var(--sans);cursor:pointer;
+  box-shadow:var(--btn-shadow);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.dbtn:active{transform:scale(.96)}
+.dbtn.today{background:var(--accent);border-color:var(--accent);color:#fff}
+.headmain{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px;flex-wrap:wrap}
+header h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.02em}
+.syncpill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--muted)}
+.syncdot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:0 0 auto}
+.syncpill.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.syncpill.warn .syncdot{background:var(--warn)}
+.syncpill.busy .syncdot{background:var(--accent)}
+.retrybtn{margin-left:2px;padding:2px 7px;border-radius:999px;border:1px solid currentColor;
+  background:transparent;color:inherit;font:700 10.5px var(--sans);cursor:pointer}
+
+/* ---- Cards ---- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.card h2{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:700}
+
+/* ---- Weight Card + Weekly Stats Strip ---- */
+.wt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px}
+.wt .val{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;
+  letter-spacing:-.03em;line-height:1.05;flex:1}
+.wt .val small{font-size:16px;font-weight:700;color:var(--muted);margin-left:3px;letter-spacing:0}
+.rnd{width:54px;height:54px;border-radius:16px;border:1px solid var(--line);background:var(--field);
+  color:var(--ink);font-size:24px;font-weight:600;line-height:1;cursor:pointer;flex:0 0 auto;
+  box-shadow:var(--btn-shadow);transition:transform .08s ease,background .12s ease}
+.rnd:active{background:var(--navy);border-color:var(--navy);color:var(--navy-ink);transform:scale(.94)}
+.wstats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-top:14px}
+.wstat{background:var(--surface2);padding:8px 6px;text-align:center;min-width:0}
+.wstat .k{display:block;font-size:10px;font-weight:700;color:var(--faint);letter-spacing:.04em}
+.wstat .v{display:block;font-size:13px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.wstat .v.pos{color:var(--navy)}
+.wstat .v sub{font-size:10px;font-weight:600;color:var(--muted);bottom:0;margin-left:2px}
+
+/* ---- Segmented Menu Switch ---- */
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--field);
+  padding:4px;border-radius:12px;border:1px solid var(--line)}
+.seg button{padding:11px 8px;border-radius:9px;border:0;background:transparent;
+  color:var(--muted);font:700 14px var(--sans);cursor:pointer;transition:all .14s ease;
   touch-action:manipulation;-webkit-user-select:none;user-select:none}
-header .dbtn.today{background:var(--accent);border-color:var(--accent);color:#fff}
-header h1{font-size:26px;margin:2px 0 0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
-header .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink);box-shadow:0 2px 8px rgba(16,28,46,.18)}
 
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.card h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
-  margin:0 0 12px;font-weight:700}
+/* ---- Progress Bar & Toolbar ---- */
+.progbar-wrap{margin-top:14px}
+.progtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.progstat{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
+.progstat .cnt{font-size:13.5px;font-weight:800;color:var(--ink)}
+.progstat .sub{font-size:11.5px;font-weight:600;color:var(--muted)}
+.progtools{display:flex;align-items:center;gap:6px}
+.tlink{background:var(--field);border:1px solid var(--line);border-radius:7px;padding:4px 9px;
+  cursor:pointer;color:var(--muted);font:600 11.5px var(--sans);touch-action:manipulation}
+.tlink:active{transform:scale(.96)}
+.helpbtn{width:25px;height:25px;border-radius:50%;border:1px solid var(--line);background:var(--field);
+  color:var(--muted);font:700 12px var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.helpbtn[aria-expanded="true"]{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+.progtrack{height:5px;border-radius:999px;background:var(--field);overflow:hidden;display:flex}
+.progfill{height:100%;background:var(--navy);transition:width .22s ease}
+.progfill.all{background:var(--ok)}
+.progskip{height:100%;background:var(--warn);opacity:.65;transition:width .22s ease}
+.helpbox{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface2);
+  border:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.58}
+.helpbox strong{color:var(--ink)}
 
-/* weight */
-.wt{display:flex;align-items:center;justify-content:center;gap:14px}
-.wt .val{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;min-width:132px;text-align:center;letter-spacing:-.02em}
-.wt .val small{font-size:17px;font-weight:600;color:var(--muted);margin-left:3px}
-.rnd{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--field);
-  color:var(--ink);font-size:25px;font-weight:600;line-height:1;cursor:pointer;flex:0 0 auto}
-.rnd:active{background:var(--navy);color:#fff}
-.hint{color:var(--muted);font-size:12px;text-align:center;margin-top:10px;font-variant-numeric:tabular-nums}
-
-/* menu switch */
-.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.seg button{padding:14px 8px;border-radius:10px;border:1px solid var(--line);background:var(--field);
-  color:var(--ink);font:600 15px var(--sans);cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
-
-/* exercises */
-.ex{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
-.ex:first-of-type{border-top:0;padding-top:0;margin-top:0}
-.ex .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
-.ex>summary.top{list-style:none;cursor:pointer;margin-bottom:0;padding:3px 0;
-  align-items:center;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+/* ---- Exercise Cards ---- */
+#exs{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.ex{border:1px solid var(--line);border-radius:12px;background:var(--surface2);overflow:hidden;transition:border-color .14s ease,background .14s ease}
+.ex.st-done{border-color:var(--line-strong);background:var(--surface)}
+.ex.st-skip{opacity:.78}
+.ex[open]{border-color:var(--navy);background:var(--surface);box-shadow:0 2px 10px rgba(16,28,46,.06)}
+.ex>summary.top{list-style:none;cursor:pointer;padding:12px 13px;display:flex;justify-content:space-between;
+  align-items:center;gap:8px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .ex>summary.top::-webkit-details-marker{display:none}
-.ex[open]>summary.top{margin-bottom:8px}
-.ex>summary.top:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ex .hd{display:flex;align-items:center;gap:7px;min-width:0}
-.ex .chev{flex:0 0 auto;color:var(--muted);font-size:9px;transition:transform .12s}
-.ex[open] .chev{transform:rotate(90deg)}
-.ex .dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--line)}
-.ex .dot.on{background:var(--navy)}
-.ex .dot.off{background:var(--warn)}
-.exall{display:block;margin:10px 0 0;background:none;border:0;padding:3px 0;cursor:pointer;
-  color:var(--muted);font:600 12px var(--sans);text-decoration:underline}
-.exall:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.chint{flex:0 0 100%;color:var(--muted);font-size:11.5px;line-height:1.5;margin:8px 0 0}
-.ex .nm{font-weight:600;font-size:15px}
-.ex .nm .st{color:var(--accent)}
-.ex .prev{color:var(--muted);font-size:11.5px;text-align:right;font-variant-numeric:tabular-nums;min-width:0}
+.ex .hd{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto}
+.ex .sbadge{flex:0 0 20px;width:20px;height:20px;border-radius:50%;border:1.8px solid var(--line-strong);
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:transparent;
+  background:var(--surface);transition:all .14s ease}
+.ex .sbadge.on{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+.ex .sbadge.off{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.ex .nm{font-weight:700;font-size:14.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex .nm .st{color:var(--accent);font-size:12.5px;margin-left:2px}
+.ex .sumright{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.ex .sumval{font-size:12px;color:var(--muted);font-weight:600;text-align:right}
+.ex .sumval.cur{font-size:13px;font-weight:800;color:var(--ink)}
+.ex .sumval.skip{font-size:11.5px;font-weight:700;color:var(--warn);background:var(--warn-soft);padding:2px 7px;border-radius:6px}
+.dpill{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;letter-spacing:-.01em;white-space:nowrap}
+.dpill.up{background:var(--ok-soft);color:var(--ok)}
+.dpill.dn{background:var(--field);color:var(--muted)}
+.ex .chev{flex:0 0 auto;color:var(--faint);font-size:10px;transition:transform .15s ease;margin-left:2px}
+.ex[open] .chev{transform:rotate(90deg);color:var(--navy)}
+
+.exbody{padding:0 13px 13px;border-top:1px solid var(--line)}
+.exmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0 10px;flex-wrap:wrap}
+.metaleft{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.goalpill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;
+  padding:3px 8px;border-radius:6px;background:var(--navy-soft);color:var(--navy);font-variant-numeric:tabular-nums}
+.goalpill.hit{background:var(--ok-soft);color:var(--ok)}
+.prevref{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.vidlink{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:7px;
+  background:var(--accent-soft);color:var(--accent);font:700 11px var(--sans);text-decoration:none;
+  white-space:nowrap;touch-action:manipulation}
+.vidlink:active{transform:scale(.96)}
+
+/* ---- Steppers & Controls ---- */
 .row{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
-.sq{width:44px;height:44px;border-radius:9px;border:1px solid var(--line);background:var(--field);
-  color:var(--ink);font-size:20px;font-weight:600;line-height:1;cursor:pointer;flex:0 0 auto}
-.sq:active{background:var(--navy);color:#fff}
+.sq{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--field);
+  color:var(--ink);font-size:19px;font-weight:600;line-height:1;cursor:pointer;flex:0 0 auto;
+  box-shadow:var(--btn-shadow);transition:transform .07s ease}
+.sq:active{background:var(--navy);border-color:var(--navy);color:var(--navy-ink);transform:scale(.93)}
 .fld{flex:0 1 calc(50% - 4px);min-width:0;display:flex;flex-direction:column;gap:4px}
 .fld.wide{flex:0 0 100%}
 .sq,.rnd{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .brk{flex:0 0 100%;height:0}
-.flab{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.06em;padding-left:3px}
+.flab{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.05em;padding-left:2px}
 .fbar{display:flex;align-items:center;gap:4px}
-.fbar .sq{flex:0 0 42px;width:42px}
-.num{flex:1 1 auto;min-width:0;text-align:center;font-weight:700;font-size:17px;
+.fbar .sq{flex:0 0 40px;width:40px}
+.num{flex:1 1 auto;min-width:0;text-align:center;font-weight:800;font-size:17px;
   font-variant-numeric:tabular-nums;white-space:nowrap}
-.num small{font-size:10px;color:var(--muted);font-weight:600;margin-left:1px}
-.bwbar{height:44px;display:flex;align-items:center;justify-content:center;border-radius:9px;
-  border:1px dashed var(--line);color:var(--muted);font-size:13px;font-weight:600}
+.num small{font-size:10.5px;color:var(--muted);font-weight:600;margin-left:2px}
+.bwbar{height:42px;display:flex;align-items:center;justify-content:center;border-radius:10px;
+  border:1px dashed var(--line-strong);color:var(--muted);font-size:13px;font-weight:600}
 .did{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.did button{height:44px;border-radius:9px;border:1px solid var(--line);background:var(--field);
-  color:var(--muted);font:600 12.5px var(--sans);cursor:pointer;padding:0;min-width:0;
-  touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.did button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.did button{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--field);
+  color:var(--muted);font:700 12.5px var(--sans);cursor:pointer;padding:0;min-width:0;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:all .12s ease}
+.did button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
 .did button.no[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:#fff}
-.did button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .fld.dim{opacity:.34}
-.mopen{align-self:center;background:none;border:0;padding:3px 6px;cursor:pointer;
+.chint{flex:0 0 100%;color:var(--muted);font-size:11.5px;line-height:1.5;margin:6px 0 0}
+
+.mopen{align-self:center;background:none;border:0;padding:4px 8px;cursor:pointer;
   color:var(--muted);font:600 12px var(--sans);text-decoration:underline}
-.mopen:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mhint{color:var(--muted);font-size:12px;line-height:1.55;margin:10px 0 0}
 .mhint strong{color:var(--ink)}
-.seg button:focus-visible,.rnd:focus-visible,.sq:focus-visible,
-textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{color:var(--muted);font-size:12px;text-align:center;margin-top:10px;font-variant-numeric:tabular-nums}
 
-/* monthly */
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---- Monthly Measurements ---- */
 .mcard{padding:0}
-.mcard summary{list-style:none;cursor:pointer;padding:16px;display:flex;align-items:center;
+.mcard summary{list-style:none;cursor:pointer;padding:15px 16px;display:flex;align-items:center;
   justify-content:space-between;gap:10px}
 .mcard summary::-webkit-details-marker{display:none}
-.mttl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.mstat{font-size:12px;font-weight:600;color:var(--muted);text-align:right}
+.mttl{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.mstat{font-size:12px;font-weight:700;color:var(--muted);text-align:right}
 .mstat.due{color:var(--warn)}
-.mbody{padding:0 16px 16px}
+.mbody{padding:0 16px 16px;border-top:1px solid var(--line)}
 .mfld{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
 .mfld .fbar{gap:6px}
-.minput{flex:1 1 auto;min-width:0;height:44px;border-radius:9px;border:1px solid var(--line);
-  background:var(--field);color:var(--ink);text-align:center;font:700 17px var(--sans);
+.minput{flex:1 1 auto;min-width:0;height:42px;border-radius:10px;border:1px solid var(--line);
+  background:var(--field);color:var(--ink);text-align:center;font:800 17px var(--sans);
   font-variant-numeric:tabular-nums;padding:0}
 .unit{font-size:11px;color:var(--muted);font-weight:600;flex:0 0 auto}
 .seg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:5px}
-.seg3 button{padding:11px 3px;border-radius:9px;border:1px solid var(--line);background:var(--field);
-  color:var(--ink);font:600 11.5px var(--sans);cursor:pointer;line-height:1.3}
-.seg3 button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
-.chk{display:flex;align-items:center;gap:8px;margin-top:13px;font-size:12.5px;color:var(--muted)}
+.seg3 button{padding:11px 4px;border-radius:10px;border:1px solid var(--line);background:var(--field);
+  color:var(--ink);font:700 11.5px var(--sans);cursor:pointer;line-height:1.3}
+.seg3 button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+.chk{display:flex;align-items:center;gap:8px;margin-top:13px;font-size:12.5px;color:var(--muted);font-weight:600}
 .chk input{width:20px;height:20px;flex:0 0 auto}
 
-.extra{display:flex;gap:8px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.extra input,.extra textarea{background:var(--field);border:1px solid var(--line);border-radius:9px;
-  color:var(--ink);font:400 14px var(--sans);padding:10px;min-width:0}
+.extra{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.extra input,.extra textarea{background:var(--field);border:1px solid var(--line);border-radius:10px;
+  color:var(--ink);font:500 13.5px var(--sans);padding:10px 11px;min-width:0}
 .extra .min{width:92px;text-align:center;font-variant-numeric:tabular-nums}
-.extra textarea{flex:1;resize:vertical;min-height:44px}
+.extra textarea{flex:1;resize:vertical;min-height:42px}
 #runwrap{margin-top:14px}
 
-/* recent */
+/* ---- Recent History ---- */
 .log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
-.log li{display:flex;gap:10px;align-items:baseline;font-size:13px;border-top:1px solid var(--line);padding-top:9px}
+.log li{display:flex;gap:9px;align-items:baseline;font-size:12.5px;border-top:1px solid var(--line);padding-top:9px}
 .log li:first-child{border-top:0;padding-top:0}
-.log .dt{color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto;font-size:12px}
-.log .tag{font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:2px 6px;border-radius:5px;
-  background:var(--navy);color:#fff;flex:0 0 auto}
-.log .tag.w{background:var(--accent)}
-.log .tag.r{background:var(--ok)}
-.log .bd{color:var(--ink);min-width:0;overflow-wrap:anywhere}
-.empty{color:var(--muted);font-size:13px}
+.log .dt{color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto;font-size:11.5px;font-weight:600;min-width:36px}
+.log .tag{font-size:10px;font-weight:800;letter-spacing:.05em;padding:2px 6px;border-radius:5px;
+  background:var(--navy);color:var(--navy-ink);flex:0 0 auto;min-width:42px;text-align:center}
+.log .tag.w{background:var(--accent);color:#fff}
+.log .tag.r{background:var(--ok);color:#fff}
+.log .bd{color:var(--ink);min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.empty{color:var(--muted);font-size:12.5px}
 
-/* status & connection config */
-.note{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:11px 13px;
-  font-size:12.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:10px}
-.note.warn{border-color:var(--warn);color:var(--warn)}
-.note .nact{flex:0 0 auto;padding:6px 10px;border-radius:7px;border:1px solid var(--line);
-  background:var(--surface);color:var(--ink);font:600 12px var(--sans);cursor:pointer}
+/* ---- Connection Config ---- */
 .cfgcard{border-color:var(--navy)}
 .cfgfld{display:flex;flex-direction:column;gap:4px;margin-top:10px}
-.cfgfld input{width:100%;height:42px;border-radius:9px;border:1px solid var(--line);
+.cfgfld input{width:100%;height:42px;border-radius:10px;border:1px solid var(--line);
   background:var(--field);color:var(--ink);font:400 13.5px var(--sans);padding:0 11px}
 .cfgbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.cfgbtn{padding:10px 14px;border-radius:9px;border:1px solid var(--navy);background:var(--navy);
-  color:#fff;font:600 13px var(--sans);cursor:pointer}
+.cfgbtn{padding:10px 14px;border-radius:10px;border:1px solid var(--navy);background:var(--navy);
+  color:var(--navy-ink);font:700 13px var(--sans);cursor:pointer}
 .cfgbtn.sub{background:var(--field);border-color:var(--line);color:var(--ink)}
-.footbar{display:flex;justify-content:center;gap:16px;padding:4px 0}
+.footbar{display:flex;justify-content:center;gap:18px;padding:2px 0 6px}
 
-/* save bar */
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
-  padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));z-index:20}
-.bar .in{max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center}
-.save{flex:1;padding:16px;border:0;border-radius:11px;background:var(--navy);color:#fff;
-  font:700 16px var(--sans);cursor:pointer}
-.save[disabled]{opacity:.45;cursor:default}
-.msg{font-size:12.5px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+/* ---- Sticky Save Bar ---- */
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.88);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding:10px max(15px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(15px,env(safe-area-inset-right,0px));z-index:20}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bar{background:rgba(22,28,37,.88)}}
+.bar .in{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:5px}
+.save{width:100%;padding:15px;border:0;border-radius:12px;background:var(--navy);color:var(--navy-ink);
+  font:800 15.5px var(--sans);cursor:pointer;box-shadow:0 3px 12px rgba(22,49,79,.22);transition:transform .08s ease,opacity .15s}
+.save:active{transform:scale(.985)}
+.save[disabled]{opacity:.45;cursor:default;transform:none}
+.msg{font-size:12px;font-weight:700;text-align:center;min-height:0;overflow-wrap:anywhere}
+.msg:empty{display:none}
 .msg.ok{color:var(--ok)} .msg.err{color:var(--warn)} .msg.warn{color:var(--warn)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -204,85 +295,124 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
 <div class="wrap">
   <header>
     <div class="toprow">
-      <div class="d" id="dow">—</div>
+      <div class="eyebrow" id="dow">UPPER BODY V2</div>
       <div class="dnav">
         <button type="button" class="dbtn" id="dprev" aria-label="前日に切り替える">◀ 前日</button>
-        <button type="button" class="dbtn today" id="dtoday" hidden>今日に戻る</button>
+        <button type="button" class="dbtn today" id="dtoday" hidden>今日へ戻る</button>
         <button type="button" class="dbtn" id="dnext" hidden aria-label="翌日に切り替える">翌日 ▶</button>
       </div>
     </div>
-    <h1 id="date">朝の記録</h1>
-    <div class="sub" id="subttl">保存を押すとスプレッドシートへ直接反映されます。</div>
+    <div class="headmain">
+      <h1 id="date">朝の記録</h1>
+      <div class="syncpill busy" id="statebox">
+        <span class="syncdot"></span>
+        <span id="state">同期中…</span>
+        <button type="button" class="retrybtn" id="retrybtn" hidden>再送</button>
+      </div>
+    </div>
   </header>
 
-  <div class="note" id="statebox">
-    <span id="state">読み込み中…</span>
-    <button type="button" class="nact" id="retrybtn" hidden>今すぐ送信</button>
-  </div>
-
   <section class="card cfgcard" id="cfgcard" hidden>
-    <h2>スプレッドシート接続設定（初回のみ）</h2>
+    <div class="cardhead"><h2>スプレッドシート接続設定</h2></div>
     <div class="mhint" style="margin-top:0">
-      <strong>iPhone で使う場合は、先に Safari の共有ボタンから「ホーム画面に追加」を行い、ホーム画面のアイコンから開いた状態で設定してください。</strong>入力した URL とシークレットキーはこの端末内にだけ保存されます。
+      <strong>iPhone で使う場合は、先に Safari の共有ボタンから「ホーム画面に追加」を行い、ホーム画面のアイコンから開いた状態で設定してください。</strong>URL とシークレットキーはこの端末内にだけ保存されます。
     </div>
     <div class="cfgfld">
       <span class="flab">GAS ウェブアプリ URL（.../exec）</span>
       <input id="cfg_url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false">
     </div>
     <div class="cfgfld">
-      <span class="flab">シークレットキー（setupSecretKey で発行した文字列）</span>
-      <input id="cfg_token" type="password" placeholder="32文字のシークレットキー" autocomplete="off" spellcheck="false">
+      <span class="flab">シークレットキー（32文字）</span>
+      <input id="cfg_token" type="password" placeholder="setupSecretKey で発行したキー" autocomplete="off" spellcheck="false">
     </div>
     <div class="cfgbtns">
       <button type="button" class="cfgbtn" id="cfg_save">接続して保存</button>
-      <button type="button" class="cfgbtn sub" id="cfg_paste">クリップボードから一括貼付</button>
-      <button type="button" class="cfgbtn sub" id="cfg_copy" hidden>設定を一括コピー</button>
+      <button type="button" class="cfgbtn sub" id="cfg_paste">一括貼付</button>
+      <button type="button" class="cfgbtn sub" id="cfg_copy" hidden>一括コピー</button>
       <button type="button" class="cfgbtn sub" id="cfg_close" hidden>閉じる</button>
     </div>
     <div class="mhint" id="cfg_msg"></div>
   </section>
 
   <section class="card">
-    <h2>体重</h2>
+    <div class="cardhead">
+      <h2>朝の体重</h2>
+      <span style="font-size:11px;color:var(--faint);font-weight:600">起床後・トイレ後・朝食前</span>
+    </div>
     <div class="wt">
       <button class="rnd" id="wdn" type="button" aria-label="0.1kg 減らす">−</button>
       <div class="val"><span id="wval">65.0</span><small>kg</small></div>
       <button class="rnd" id="wup" type="button" aria-label="0.1kg 増やす">+</button>
     </div>
-    <div class="hint" id="whint">起床後 → トイレ → 朝食前 → 同じ服装</div>
+    <div class="wstats">
+      <div class="wstat">
+        <span class="k">前回</span>
+        <span class="v" id="ws_prev">—</span>
+      </div>
+      <div class="wstat">
+        <span class="k">今週平均</span>
+        <span class="v pos" id="ws_avg">—</span>
+      </div>
+      <div class="wstat">
+        <span class="k">前週差</span>
+        <span class="v" id="ws_diff">—</span>
+      </div>
+    </div>
   </section>
 
   <details class="card mcard" id="mcard" hidden>
-    <summary><span class="mttl">サイズ測定（月1回）</span><span class="mstat" id="mstat">—</span></summary>
+    <summary><span class="mttl">月次サイズ測定</span><span class="mstat" id="mstat">—</span></summary>
     <div class="mbody">
-      <div class="mhint">月初に測る。<strong>ウエストはへその高さ</strong>、上腕囲は力こぶの一番太いところ、胸囲は乳頭の高さ。毎回同じ場所・同じ時間に測る。</div>
-      <div id="msize"></div>
+      <div class="mhint">月初に測る。<strong>ウエストはへその高さ</strong>、上腕囲は力こぶの一番太いところ、胸囲は乳頭の高さ。毎回同じ条件で。</div>
+      <div id="msize" style="margin-top:10px"></div>
       <span class="flab">腹筋の見え方（脱力・自然光・正面）</span>
       <div class="seg3" id="abs">
         <button type="button" data-v="1" aria-pressed="false">見えない</button>
         <button type="button" data-v="2" aria-pressed="false">ぼやける</button>
         <button type="button" data-v="3" aria-pressed="false">上部2段</button>
       </div>
-      <label class="chk"><input type="checkbox" id="photo"> 写真を撮った</label>
+      <label class="chk"><input type="checkbox" id="photo"> 開始・月次の写真を撮った</label>
     </div>
   </details>
-  <button type="button" class="mopen" id="mopen" hidden>サイズ測定を開く</button>
+  <button type="button" class="mopen" id="mopen" hidden>月次サイズ測定を開く</button>
 
   <section class="card">
-    <h2>今日のメニュー</h2>
+    <div class="cardhead">
+      <h2>今日のメニュー</h2>
+    </div>
     <div class="seg">
       <button id="mPUSH" type="button" aria-pressed="false">PUSH</button>
       <button id="mPULL" type="button" aria-pressed="false">PULL</button>
       <button id="mRUN" type="button" aria-pressed="false">ラン</button>
     </div>
-    <div class="mhint" id="pickhint">やったものを押すと入力欄が出る。もう一度押すと閉じる。</div>
-    <div class="mhint" id="lifthint" hidden><strong>種目名を押すと開く。</strong>名前の左の点が、濃い＝やった／赤＝未実施／灰色＝まだ入力していない。<strong>重量・回数・セット数</strong>を − + で合わせるだけで、回数は全セット共通として記録する。数字を動かすと<strong>「やった」が自動で付く</strong>ので、前回と同じ数字でいい種目は「やった」を押すだけ。<strong>できなかった種目は「未実施」</strong>を押す。<strong>どちらも押していない種目は保存されない。</strong></div>
-    <button type="button" class="exall" id="exall" hidden>すべて開く</button>
+    <div class="mhint" id="pickhint">実施したメニューを押すと入力欄が開きます（土曜は休養日）。</div>
+
+    <div class="progbar-wrap" id="progwrap" hidden>
+      <div class="progtop">
+        <div class="progstat">
+          <span class="cnt" id="progcnt">0 / 7 完了</span>
+          <span class="sub" id="progsub"></span>
+        </div>
+        <div class="progtools">
+          <button type="button" class="tlink" id="exall">すべて開く</button>
+          <button type="button" class="helpbtn" id="helpbtn" aria-label="入力方法のヘルプ" aria-expanded="false">?</button>
+        </div>
+      </div>
+      <div class="progtrack">
+        <div class="progfill" id="progfill" style="width:0%"></div>
+        <div class="progskip" id="progskip" style="width:0%"></div>
+      </div>
+      <div class="helpbox" id="lifthint" hidden>
+        種目を押して開き、<strong>重量・回数・セット数</strong>を − / + で合わせます（長押しで高速送り）。数字を動かすと自動で<strong>「やった」</strong>になります。前回と同じ数字で通した種目は開いて「やった」を押すだけ。できなかった種目は<strong>「未実施」</strong>を押します。どちらも押していない種目は保存されません。
+      </div>
+    </div>
+
     <div id="exs"></div>
     <div class="extra" id="extra" hidden>
       <input class="min" id="mins" type="number" inputmode="numeric" placeholder="所要 分" aria-label="所要時間（分）">
-      <textarea id="memo" rows="1" placeholder="メモ（代替種目を使った日は種目名を）" aria-label="メモ"></textarea>
+      <textarea id="memo" rows="1" placeholder="メモ（代替種目や気づき）" aria-label="メモ"></textarea>
     </div>
+
     <div id="runwrap" hidden>
       <div class="row" id="runbox"></div>
       <div class="hint" id="rpace">ペース —</div>
@@ -291,8 +421,8 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
   </section>
 
   <section class="card">
-    <h2>最近の記録</h2>
-    <ul class="log" id="log"><li class="empty">まだ記録がありません。上で入力して保存すると、ここに並びます。</li></ul>
+    <div class="cardhead"><h2>最近の記録</h2></div>
+    <ul class="log" id="log"><li class="empty">まだ記録がありません。保存するとここに履歴が並びます。</li></ul>
   </section>
 
   <div class="footbar">
@@ -302,8 +432,8 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
 </div>
 
 <div class="bar"><div class="in">
-  <button class="save" id="save" type="button">保存</button>
-  <span class="msg" id="msg"></span>
+  <div class="msg" id="msg"></div>
+  <button class="save" id="save" type="button">シートに保存</button>
 </div></div>
 
 <script>
@@ -313,34 +443,59 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
   var LS_CFG   = "workout_pwa_cfg_v1";
   var LS_STATE = "workout_pwa_state_v1";
   var LS_QUEUE = "workout_pwa_queue_v1";
+  var PROGRAM_START_UTC = Date.UTC(2026, 10, 30); // 2026-11-30 (月)
 
-  /* init は履歴が無いときだけ使う保険。ふだんの初期値はシートの前回値が入る。 */
+  /* ガイド PDF (guide.html) の目標レンジと 種目別フォーム動画.md の指定動画（頭出し込み） */
   var PUSH=[
-    {k:"shoulder",n:"ショルダープレス",step:0.5,sets:3,init:10,rep:10},
-    {k:"bench",n:"ベンチプレス（スミス）",step:0.5,sets:4,init:45.5,rep:6},
-    {k:"side",n:"サイドレイズ",step:0.5,sets:4,init:4,rep:12,star:true},
-    {k:"ohext",n:"OHエクステ",step:0.5,sets:3,init:15,rep:10},
-    {k:"pushdown",n:"プレスダウン",step:0.5,sets:3,init:32,rep:10},
-    {k:"crunch",n:"ケーブルクランチ",step:0.5,sets:3,init:54,rep:12},
+    {k:"shoulder",n:"ショルダープレス",step:0.5,sets:3,init:10,rep:10,repMin:8,repMax:10,
+      goal:"目標 8-10回×3",vid:"https://youtu.be/IH24_ohO4Jc"},
+    {k:"bench",n:"ベンチプレス（スミス）",step:0.5,sets:4,init:45.5,rep:6,repMin:6,repMax:10,
+      goal:"目標 6-10回×4",vid:"https://youtu.be/AKlPDkU2G5A"},
+    {k:"side",n:"サイドレイズ",step:0.5,sets:4,init:4,rep:12,repMin:12,repMax:20,star:true,
+      goal:"目標 12-20回×4",vid:"https://youtu.be/-bvP-lzw6X0"},
+    {k:"ohext",n:"OHエクステ",step:0.5,sets:3,init:15,rep:10,repMin:10,repMax:12,
+      goal:"目標 10-12回×3",vid:"https://youtu.be/nxqxZcIK16U?t=49"},
+    {k:"pushdown",n:"プレスダウン",step:0.5,sets:3,init:32,rep:10,repMin:10,repMax:12,
+      goal:"目標 10-12回×3",vid:"https://www.youtube.com/watch?v=NAry9DhipJA"},
+    {k:"crunch",n:"ケーブルクランチ",step:0.5,sets:3,init:54,rep:12,repMin:12,repMax:15,
+      goal:"目標 12-15回×3",vid:"https://www.youtube.com/shorts/4rrc0aIhDy0"},
     {k:"legraise",n:"アブローラー（自宅）",step:0,init:0,
+      goal:"自宅 ・ 6枠連続1周",
+      vid:"https://m.youtube.com/watch?v=POUhOC6kj6U&pp=ygUf44Ki44OW44Ot44O844Op44O8IOODoeODi-ODpeODvNIHCQmoCAGHKiGM7w%3D%3D&ra=m",
       steps:[{n:"① normal",v:5,u:"回",max:40},{n:"② stop",v:5,u:"回",max:40},
              {n:"③ swing",v:5,u:"回",max:40},{n:"④ keep",v:20,u:"秒",max:180},
              {n:"⑤ normal",v:5,u:"回",max:40},{n:"⑥ slow",v:5,u:"回",max:40}]}
   ];
   var PULL=[
-    {k:"lat",n:"ラットプル / 懸垂",step:0.5,sets:4,init:32,rep:12,star:true},
-    {k:"row",n:"シーテッドロー",step:0.5,sets:3,init:32,rep:10},
-    {k:"face",n:"フェイスプル",step:0.5,sets:4,init:14,rep:12},
-    {k:"side",n:"サイドレイズ",step:0.5,sets:4,init:4,rep:12},
-    {k:"ezcurl",n:"EZバーカール（バー込）",step:0.5,sets:3,init:17.5,rep:12},
-    {k:"hammer",n:"ハンマーカール",step:0.5,sets:3,init:7,rep:10}
+    {k:"lat",n:"ラットプル / 懸垂",step:0.5,sets:4,init:32,rep:12,repMin:6,repMax:12,star:true,
+      goal:"目標 6-12回×4",vid:"https://youtu.be/QMuhF1Z6WwA"},
+    {k:"row",n:"シーテッドロー",step:0.5,sets:3,init:32,rep:10,repMin:8,repMax:12,
+      goal:"目標 8-12回×3",vid:"https://m.youtube.com/shorts/QQ_oUqETD-g?ra=m"},
+    {k:"face",n:"フェイスプル",step:0.5,sets:4,init:14,rep:12,repMin:15,repMax:20,
+      goal:"目標 15-20回×4",vid:"https://youtu.be/q4WLlXVIEmE"},
+    {k:"side",n:"サイドレイズ",step:0.5,sets:4,init:4,rep:12,repMin:12,repMax:15,
+      goal:"目標 15回×4",vid:"https://youtu.be/-bvP-lzw6X0"},
+    {k:"ezcurl",n:"EZバーカール（バー込）",step:0.5,sets:3,init:17.5,rep:12,repMin:8,repMax:12,
+      goal:"目標 8-12回×3",vid:"https://youtu.be/fVCfNaqsNi8"},
+    {k:"hammer",n:"ハンマーカール",step:0.5,sets:3,init:7,rep:10,repMin:10,repMax:12,
+      goal:"目標 10-12回×3 ・ 台に上腕",vid:"https://youtu.be/jzxGqvjIL90?t=199"}
   ];
+
   var DOW=["日","月","火","水","木","金","土"];
   var $=function(id){return document.getElementById(id)};
 
   function pad(n){return (n<10?"0":"")+n}
   function key(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
-  function addDays(d,delta){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+delta);return x}
+  function addDays(d,delta){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+delta)}
+  function ymdToUtc(s){
+    var m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? Date.UTC(+m[1],+m[2]-1,+m[3]) : NaN;
+  }
+  function weekIndexOfDate(s){
+    var u=ymdToUtc(s);
+    if(isNaN(u) || u<PROGRAM_START_UTC) return -1;
+    return Math.floor((u - PROGRAM_START_UTC) / (7 * 86400000));
+  }
 
   var realNow=new Date(), realToday=key(realNow);
   var targetDateObj=new Date(realNow.getFullYear(),realNow.getMonth(),realNow.getDate());
@@ -348,11 +503,11 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
 
   var rawState={weights:[],sessions:[],runs:[],monthly:[]};
   var menu=null, weight=65.0;
-  var last={PUSH:null,PULL:null};   /* 前回（対象日より前）= 「前回 ○○」ラベル用 */
-  var mine={PUSH:null,PULL:null};   /* 対象日にすでに保存したぶん = 初期値はこちらを優先 */
+  var last={PUSH:null,PULL:null};
+  var mine={PUSH:null,PULL:null};
   var dirty=false, wDirty=false, extraDirty=false;
 
-  /* ---- ローカルストレージ安全読み書き ---- */
+  /* ---- localStorage ---- */
   function readJSON(k,fallback){
     try{ var s=localStorage.getItem(k); return s?JSON.parse(s):fallback }catch(_){ return fallback }
   }
@@ -360,7 +515,6 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
     try{ localStorage.setItem(k,JSON.stringify(val)) }catch(_){}
   }
 
-  /* URL ハッシュ (#setup=...) からのワンタップ初期設定取り込み（読み取り直後にアドレスバーから消去） */
   function consumeHashSetup(){
     try{
       var h=location.hash||"";
@@ -382,20 +536,18 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
   function setQueue(q){ writeJSON(LS_QUEUE,q); updateRetryBanner() }
 
   function setMsg(t,cls){var m=$("msg");m.textContent=t||"";m.className="msg"+(cls?" "+cls:"")}
-  function setState(t,warn){
+  function setState(t,mode){
     $("state").textContent=t;
-    $("statebox").className="note"+(warn?" warn":"");
+    $("statebox").className="syncpill"+(mode==="warn"?" warn":mode==="busy"?" busy":"");
     updateRetryBanner();
   }
   function updateRetryBanner(){
     var q=getQueue();
     $("retrybtn").hidden = !(q.length>0 && hasCfg());
-    if(q.length>0){
-      $("retrybtn").textContent="今すぐ送信（"+q.length+"件）";
-    }
+    if(q.length>0) $("retrybtn").textContent="再送("+q.length+")";
   }
 
-  /* ---- 日付ヘッダーと前後日切り替え ---- */
+  /* ---- 日付ヘッダー ---- */
   function monthKey(d){
     var y=d.getFullYear(), m=d.getMonth();
     var lastDay=new Date(y,m+1,0).getDate();
@@ -406,7 +558,9 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
 
   function paintHeader(){
     var isRealToday = (today===realToday);
-    $("dow").textContent=["日曜","月曜","火曜","水曜","木曜","金曜","土曜"][dow] + (isRealToday?"":" ・ 過去日の記録・修正");
+    var wk = weekIndexOfDate(today);
+    var wkLabel = wk>=0 ? ("WEEK "+(wk+1)+" ・ ") : "";
+    $("dow").textContent = wkLabel + ["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"][dow] + (isRealToday?"":"（過去日）");
     $("date").textContent=(targetDateObj.getMonth()+1)+"月"+targetDateObj.getDate()+"日（"+DOW[dow]+"）";
     $("dtoday").hidden = isRealToday;
     $("dnext").hidden = isRealToday;
@@ -439,7 +593,14 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
   $("dnext").addEventListener("click",function(){ switchTargetDate(addDays(targetDateObj,1)) });
   $("dtoday").addEventListener("click",function(){ switchTargetDate(new Date(realNow.getFullYear(),realNow.getMonth(),realNow.getDate())) });
 
-  /* ---- −/+ ボタン：1回押し＋長押しの連続送り ---- */
+  /* ---- ヘルプ開閉 ---- */
+  $("helpbtn").addEventListener("click",function(){
+    var open = !$("lifthint").hidden;
+    $("lifthint").hidden = open;
+    $("helpbtn").setAttribute("aria-expanded", open ? "false" : "true");
+  });
+
+  /* ---- −/+ 長押し加速 ---- */
   function holdable(btn,fn){
     var t=null, iv=null, n=0, held=false;
     function stop(){ if(t)clearTimeout(t); if(iv)clearInterval(iv); t=null; iv=null; n=0 }
@@ -457,14 +618,71 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
     });
   }
 
-  /* ---- weight ---- */
-  function drawW(){$("wval").textContent=weight.toFixed(1)}
+  /* ---- 体重＋週平均・前週差ミニ表示 ---- */
+  var cachedWeightsForStats=[];
+  function drawW(){
+    $("wval").textContent=weight.toFixed(1);
+    paintWeightStats();
+  }
+  function paintWeightStats(){
+    var listW = cachedWeightsForStats || [];
+    var wPrev = null, hasTodaySaved = false;
+    for(var i=0;i<listW.length;i++){
+      var item = listW[i];
+      if(!item || typeof item.kg!=="number") continue;
+      if(item.date===today) hasTodaySaved = true;
+      if(item.date<today && !wPrev) wPrev = item;
+    }
+    if(wPrev){
+      $("ws_prev").innerHTML = wPrev.kg.toFixed(1) + "<sub>kg (" + wPrev.date.slice(5).replace("-","/") + ")</sub>";
+    }else{
+      $("ws_prev").textContent = "—";
+    }
+
+    var curWk = weekIndexOfDate(today);
+    if(curWk < 0){
+      $("ws_avg").textContent = "—";
+      $("ws_diff").textContent = "—";
+      return;
+    }
+    var curVals = [], prevVals = [];
+    for(var j=0;j<listW.length;j++){
+      var w = listW[j];
+      if(!w || typeof w.kg!=="number") continue;
+      var wk = weekIndexOfDate(w.date);
+      if(wk === curWk){
+        curVals.push(w.date===today && wDirty ? weight : w.kg);
+      }else if(wk === curWk - 1){
+        prevVals.push(w.kg);
+      }
+    }
+    if(!hasTodaySaved && wDirty){
+      curVals.push(weight);
+    }
+    if(curVals.length){
+      var sumC=0; for(var a=0;a<curVals.length;a++) sumC+=curVals[a];
+      var avgC = Math.round((sumC/curVals.length)*100)/100;
+      $("ws_avg").innerHTML = avgC.toFixed(1) + "<sub>kg</sub>";
+      if(prevVals.length){
+        var sumP=0; for(var b=0;b<prevVals.length;b++) sumP+=prevVals[b];
+        var avgP = Math.round((sumP/prevVals.length)*100)/100;
+        var diff = Math.round((avgC - avgP)*100)/100;
+        var sign = diff>0 ? "+" : "";
+        $("ws_diff").innerHTML = sign + diff.toFixed(1) + "<sub>kg</sub>";
+      }else{
+        $("ws_diff").textContent = "初週";
+      }
+    }else{
+      $("ws_avg").textContent = "未計測";
+      $("ws_diff").textContent = "—";
+    }
+  }
   function bumpW(d){wDirty=true;weight=Math.round((weight+d)*10)/10;if(weight<30)weight=30;if(weight>150)weight=150;drawW()}
   holdable($("wup"),function(k){bumpW(0.1*k)});
   holdable($("wdn"),function(k){bumpW(-0.1*k)});
   drawW();
 
-  /* ---- exercises ---- */
+  /* ---- 種目リスト＆進捗＆見出しサマリ ---- */
   function isLift(){ return menu==="PUSH"||menu==="PULL" }
   function list(){return menu==="PUSH"?PUSH:menu==="PULL"?PULL:[]}
   function prevOf(ex){
@@ -492,13 +710,72 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
     for(var i=1;i<r.length;i++){ if(r[i]!==r[0]){same=false;break} }
     return same ? (r[0]+"回×"+r.length) : (r.join(",")+"回");
   }
+  function fmtItemCompact(it,ex){
+    if(!it) return "—";
+    if(it.skipped) return "未実施";
+    if(isCircuit(ex,it)) return fmtCircuit(ex,it);
+    var r=(it.reps||[]).filter(function(x){return x>0});
+    if(!r.length) return "—";
+    return (it.kg>0?it.kg+"kg × ":"自重 ")+fmtRepSummary(r);
+  }
   function fmtPrev(p,ex){
     if(!p) return "前回 —";
     if(p.skipped) return "前回 未実施";
-    if(isCircuit(ex,p)) return "前回 "+fmtCircuit(ex,p);
-    var r=(p.reps||[]).filter(function(x){return x>0});
-    if(!r.length) return "前回 —";
-    return "前回 "+(p.kg>0?p.kg+"kg ":"自重 ")+fmtRepSummary(r);
+    return "前回 "+fmtItemCompact(p,ex);
+  }
+
+  /* 今日の入力値と前回値の差分バッジ（+2kg / +3回 など）を計算する */
+  function calcDeltaBadge(ex, curKg, curRep, curSet, curSteps, prev){
+    if(!prev || prev.skipped) return null;
+    if(ex.steps){
+      if(!prev.circuit || !Array.isArray(prev.reps)) return null;
+      var sumCur=0, sumPrev=0;
+      for(var i=0;i<6;i++){ sumCur+=(curSteps[i]||0); sumPrev+=(prev.reps[i]||0); }
+      var df = sumCur - sumPrev;
+      if(df>0) return {text:"+"+df, dir:"up"};
+      if(df<0) return {text:String(df), dir:"dn"};
+      return null;
+    }
+    var pr = (prev.reps||[]).filter(function(x){return x>0});
+    if(!pr.length) return null;
+    var pKg = Number(prev.kg)||0;
+    var pRep = pr[0];
+    var pSet = pr.length;
+
+    if(curKg !== pKg){
+      var dk = Math.round((curKg - pKg)*100)/100;
+      return {text:(dk>0?"+":"")+dk+"kg", dir:dk>0?"up":"dn"};
+    }
+    if(curRep !== pRep){
+      var dr = curRep - pRep;
+      return {text:(dr>0?"+":"")+dr+"回", dir:dr>0?"up":"dn"};
+    }
+    if(curSet !== pSet){
+      var ds = curSet - pSet;
+      return {text:(ds>0?"+":"")+ds+"セット", dir:ds>0?"up":"dn"};
+    }
+    return null;
+  }
+
+  function updateProgress(){
+    var wrap=$("progwrap");
+    wrap.hidden = !isLift();
+    if(!isLift()) return;
+    var ds=$("exs").querySelectorAll("details.ex");
+    var total=ds.length, doneCnt=0, skipCnt=0;
+    [].forEach.call(ds,function(d){
+      var st=d.dataset.did||"0";
+      if(st==="1") doneCnt++;
+      else if(st==="2") skipCnt++;
+    });
+    $("progcnt").textContent = doneCnt+" / "+total+" 完了";
+    var rem = total - doneCnt - skipCnt;
+    $("progsub").textContent = skipCnt>0 ? ("（未実施 "+skipCnt+"）") : (rem===0 && total>0 ? "オールクリア！" : "");
+    var pctDone = total ? Math.round((doneCnt/total)*1000)/10 : 0;
+    var pctSkip = total ? Math.round((skipCnt/total)*1000)/10 : 0;
+    $("progfill").style.width = pctDone+"%";
+    $("progfill").className = "progfill"+(doneCnt===total && total>0 ? " all" : "");
+    $("progskip").style.width = pctSkip+"%";
   }
 
   function stepper(o){
@@ -552,7 +829,7 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
   function drawEx(){
     var box=$("exs"); box.innerHTML="";
     $("extra").hidden = !isLift();
-    $("exall").hidden = !isLift();
+    $("progwrap").hidden = !isLift();
     if(!isLift()) return;
     syncExtraFields();
 
@@ -569,36 +846,119 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
       if(openK[ex.k]) d.open=true;
       d.addEventListener("toggle",function(){ openK[ex.k]=d.open; paintAll() });
 
+      /* 見出し行 (<summary>): 左に完了バッジ＋種目名、右に「今日の確定値＋前回比バッジ」（未入力時は「前回 ○○」） */
       var top=document.createElement("summary"); top.className="top";
       var hd=document.createElement("div"); hd.className="hd";
-      var cv=document.createElement("span"); cv.className="chev"; cv.textContent="▶";
-      var dt=document.createElement("span"); dt.className="dot";
+      var sb=document.createElement("span"); sb.className="sbadge"; sb.textContent="✓";
       var nm=document.createElement("div"); nm.className="nm"; nm.textContent=ex.n;
-      if(ex.star){var st=document.createElement("span");st.className="st";st.textContent=" ★";nm.appendChild(st)}
-      hd.appendChild(cv); hd.appendChild(dt); hd.appendChild(nm);
-      var pv=document.createElement("div"); pv.className="prev"; pv.textContent=fmtPrev(p,ex);
-      top.appendChild(hd); top.appendChild(pv); d.appendChild(top);
+      if(ex.star){var st=document.createElement("span");st.className="st";st.textContent="★";nm.appendChild(st)}
+      hd.appendChild(sb); hd.appendChild(nm);
+
+      var sumRight=document.createElement("div"); sumRight.className="sumright";
+      var sumVal=document.createElement("span"); sumVal.className="sumval prev";
+      var dPill=document.createElement("span"); dPill.className="dpill"; dPill.hidden=true;
+      var cv=document.createElement("span"); cv.className="chev"; cv.textContent="▶";
+      sumRight.appendChild(sumVal); sumRight.appendChild(dPill); sumRight.appendChild(cv);
+      top.appendChild(hd); top.appendChild(sumRight); d.appendChild(top);
+
+      /* カード本体: 上段に「目標レンジ＋前回参照＋フォーム動画ボタン」、下段にステッパー */
+      var body=document.createElement("div"); body.className="exbody";
+      var meta=document.createElement("div"); meta.className="exmeta";
+      var metaL=document.createElement("div"); metaL.className="metaleft";
+      var goalPill=document.createElement("span"); goalPill.className="goalpill";
+      goalPill.textContent=ex.goal||"";
+      var prevRef=document.createElement("span"); prevRef.className="prevref";
+      prevRef.textContent=fmtPrev(p,ex);
+      metaL.appendChild(goalPill); metaL.appendChild(prevRef);
+      meta.appendChild(metaL);
+
+      if(ex.vid){
+        var vidA=document.createElement("a"); vidA.className="vidlink";
+        vidA.href=ex.vid; vidA.target="_blank"; vidA.rel="noopener noreferrer";
+        vidA.textContent="▶ フォーム動画";
+        meta.appendChild(vidA);
+      }
+      body.appendChild(meta);
 
       var row=document.createElement("div"); row.className="row";
       var flds=[];
+
+      function refreshCardSummary(){
+        var v = parseInt(d.dataset.did||"0",10);
+        var pNow = prevOf(ex);
+        prevRef.textContent = fmtPrev(pNow, ex);
+        d.classList.toggle("st-done", v===1);
+        d.classList.toggle("st-skip", v===2);
+        sb.className = "sbadge"+(v===1?" on":v===2?" off":"");
+        sb.textContent = v===2 ? "−" : "✓";
+
+        var curKg = parseFloat(d.dataset.kg)||0;
+        var curRep = parseInt(d.dataset.rep,10)||0;
+        var curSet = parseInt(d.dataset.set,10)||0;
+        var curSteps = (d.dataset.steps||"").split(",").map(function(x){return parseInt(x,10)||0});
+
+        /* 目標上限クリア時のハイライト */
+        if(!ex.steps && ex.repMax && curRep>=ex.repMax && curSet>=(ex.sets||1) && v===1){
+          goalPill.className="goalpill hit";
+          goalPill.textContent=ex.goal+" ✓上限";
+        }else{
+          goalPill.className="goalpill";
+          goalPill.textContent=ex.goal||"";
+        }
+
+        if(v===2){
+          sumVal.textContent="未実施";
+          sumVal.className="sumval skip";
+          dPill.hidden=true;
+        }else if(v===1){
+          var dispText="";
+          if(d.dataset.edited==="0" && d.dataset.orig){
+            try{ dispText=fmtItemCompact(JSON.parse(d.dataset.orig), ex); }catch(_){}
+          }
+          if(!dispText){
+            if(ex.steps){
+              dispText=fmtCircuit(ex,{reps:curSteps,circuit:true});
+            }else{
+              dispText=(curKg>0?curKg+"kg × ":"自重 ")+curRep+"回×"+curSet;
+            }
+          }
+          sumVal.textContent=dispText;
+          sumVal.className="sumval cur";
+          var delta = calcDeltaBadge(ex, curKg, curRep, curSet, curSteps, pNow);
+          if(delta){
+            dPill.textContent=delta.text;
+            dPill.className="dpill "+delta.dir;
+            dPill.hidden=false;
+          }else{
+            dPill.hidden=true;
+          }
+        }else{
+          sumVal.textContent=fmtPrev(pNow,ex);
+          sumVal.className="sumval prev";
+          dPill.hidden=true;
+        }
+        updateProgress();
+      }
+
       function setDid(v){
         d.dataset.did=String(v);
         yes.setAttribute("aria-pressed",v===1?"true":"false");
         no.setAttribute("aria-pressed",v===2?"true":"false");
-        dt.className="dot"+(v===1?" on":v===2?" off":"");
         flds.forEach(function(x){ x.classList.toggle("dim",v===2) });
+        refreshCardSummary();
       }
       function touch(){
         dirty=true;
         d.dataset.edited="1";
         if((d.dataset.did||"0")==="0") setDid(1);
+        else refreshCardSummary();
       }
 
       if(ex.steps){
         d.dataset.kg="0";
       }else if(ex.step>0){
         var fw=stepper({label:"重量",value:kg,step:ex.step,min:0,max:200,unit:"kg",
-          aria:ex.n+" の重量",mark:touch,onChange:function(v){d.dataset.kg=v}});
+          aria:ex.n+" の重量",mark:touch,onChange:function(v,init){d.dataset.kg=v;if(!init)refreshCardSummary()}});
         row.appendChild(fw); flds.push(fw);
       }else{
         var f=document.createElement("div"); f.className="fld";
@@ -630,32 +990,36 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
           sv.push(v0);
           var f2=stepper({label:s.n,value:v0,step:1,min:0,max:s.max||60,unit:s.u,
             aria:ex.n+" の"+s.n,mark:touch,
-            onChange:function(v){ sv[i]=v; d.dataset.steps=sv.join(",") }});
+            onChange:function(v,init){ sv[i]=v; d.dataset.steps=sv.join(","); if(!init)refreshCardSummary() }});
           row.appendChild(f2); flds.push(f2);
         });
         d.dataset.steps=sv.join(",");
         var ch=document.createElement("div"); ch.className="chint";
-        ch.textContent="6つを続けて1周。腰が反ったらその時点で終了する。やらなかった枠は 0 にする。";
+        ch.textContent="6つを続けて1周。腰が反ったらその時点で終了。やらなかった枠は 0 にする。";
         row.appendChild(ch);
       }else{
         var fr=stepper({label:"回数",value:reps,step:1,min:0,max:60,unit:"回",
-          aria:ex.n+" の回数",mark:touch,onChange:function(v){d.dataset.rep=v}});
+          aria:ex.n+" の回数",mark:touch,onChange:function(v,init){d.dataset.rep=v;if(!init)refreshCardSummary()}});
         var fs=stepper({label:"セット数",value:nset,step:1,min:0,max:8,unit:"セット",
-          aria:ex.n+" のセット数",mark:touch,onChange:function(v){d.dataset.set=v}});
+          aria:ex.n+" のセット数",mark:touch,onChange:function(v,init){d.dataset.set=v;if(!init)refreshCardSummary()}});
         row.appendChild(fr); row.appendChild(fs); flds.push(fr,fs);
       }
 
+      d._refreshSummary = refreshCardSummary;
       setDid(m ? (m.skipped?2:1) : 0);
-      d.appendChild(row); box.appendChild(d);
+      body.appendChild(row);
+      d.appendChild(body);
+      box.appendChild(d);
     });
     paintAll();
+    updateProgress();
   }
 
   function paintPrev(){
     if(!isLift()) return;
     list().forEach(function(ex){
-      var d=document.querySelector('.ex[data-k="'+ex.k+'"]'); if(!d) return;
-      var pv=d.querySelector(".prev"); if(pv) pv.textContent=fmtPrev(prevOf(ex),ex);
+      var d=document.querySelector('.ex[data-k="'+ex.k+'"]');
+      if(d && d._refreshSummary) d._refreshSummary();
     });
   }
 
@@ -665,7 +1029,7 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
     $("mPULL").setAttribute("aria-pressed",menu==="PULL"?"true":"false");
     $("mRUN").setAttribute("aria-pressed",menu==="RUN"?"true":"false");
     $("runwrap").hidden = menu!=="RUN";
-    $("lifthint").hidden = !isLift();
+    $("progwrap").hidden = !isLift();
     $("pickhint").hidden = !!menu;
     drawEx();
   }
@@ -680,7 +1044,7 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
     paintAll();
   });
 
-  /* ---- 月1回のサイズ測定 ---- */
+  /* ---- 月次サイズ測定 ---- */
   var monthly={}, mLast=null, mDirty=false, absVal=0;
   var mLoaded=false, mShown=false;
 
@@ -823,11 +1187,11 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
     var h=$("rhint");
     if(r0&&r0.skipped) h.textContent="この日は「走らなかった」で記録済み";
     else if(r0) h.textContent="この日のぶんは記録済み。直して保存すればシートが更新される";
-    else if(rLast) h.textContent="前回 "+rLast.km.toFixed(2)+"km ／ "+fmtHMS(secOf(rLast))+"（"+(rLast.date||"").slice(5).replace("-","/")+"）の数字が入っている。走った日は「走った」を押す";
-    else h.textContent="走った日だけ入力する。−/+ は長押しで速く動く。「走った」「走らなかった」のどちらも押さなければ保存されない";
+    else if(rLast) h.textContent="前回 "+rLast.km.toFixed(2)+"km ／ "+fmtHMS(secOf(rLast))+"（"+(rLast.date||"").slice(5).replace("-","/")+"）が初期値。走った日は「走った」を押す";
+    else h.textContent="走った日だけ入力する。−/+ は長押しで速く動く";
   }
 
-  /* ---- recent ---- */
+  /* ---- 最近の記録 ---- */
   function fmtSession(s){
     var parts=[];
     var defs=s.menu==="PUSH"?PUSH:PULL;
@@ -845,7 +1209,7 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
     var ul=$("log"); ul.innerHTML="";
     if(!rows.length){
       var li=document.createElement("li"); li.className="empty";
-      li.textContent="まだ記録がありません。上で入力して保存すると、ここに並びます。";
+      li.textContent="まだ記録がありません。保存するとここに履歴が並びます。";
       ul.appendChild(li); return;
     }
     rows.slice(0,12).forEach(function(r){
@@ -857,7 +1221,7 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
     });
   }
 
-  /* ---- state 投影（未送信キューもローカル表示にオーバーレイ） ---- */
+  /* ---- state 投影 ---- */
   function mergedState(){
     var st = JSON.parse(JSON.stringify(rawState || {weights:[],sessions:[],runs:[],monthly:[]}));
     st.weights  = st.weights  || [];
@@ -893,6 +1257,7 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
 
   function applyStateToUI(){
     var st = mergedState();
+    cachedWeightsForStats = st.weights;
 
     runs={}; rLast=null;
     st.runs.forEach(function(v){
@@ -919,12 +1284,8 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
       if(v.date===today){ if(!wToday) wToday=v; }
       else if(v.date<today && !wPrev){ wPrev=v; }
     });
-    if(!wDirty && (wToday||wPrev)){ weight=(wToday||wPrev).kg; drawW(); }
-    if(wPrev){
-      $("whint").textContent="前回 "+wPrev.kg.toFixed(1)+" kg（"+(wPrev.date||"").slice(5).replace("-","/")+"）／ 起床後・トイレ後・朝食前";
-    }else{
-      $("whint").textContent="起床後 → トイレ → 朝食前 → 同じ服装";
-    }
+    if(!wDirty && (wToday||wPrev)){ weight=(wToday||wPrev).kg; }
+    drawW();
 
     st.runs.forEach(function(v){
       if(v.skipped){ rows.push({date:v.date,kind:"r",text:"走っていない"}); return }
@@ -947,7 +1308,7 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
     if(dirty) paintPrev(); else drawEx();
   }
 
-  /* ---- GAS API 通信＆オフライン未送信キュー ---- */
+  /* ---- GAS API 通信 ---- */
   function callGas(payload){
     var cfg = getCfg();
     if(!cfg || !cfg.url || !cfg.token){
@@ -970,7 +1331,7 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
     }).then(function(txt){
       var data;
       try{ data = JSON.parse(txt); }catch(_){
-        throw new Error("GAS の応答が JSON ではありません（デプロイ設定の「全員」権限を確認してください）");
+        throw new Error("GAS の応答が JSON ではありません");
       }
       if(!data.ok){
         var err = new Error(data.error || "GAS_ERROR");
@@ -992,14 +1353,14 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
   function syncWithServer(silent){
     if(!hasCfg()){
       openCfgCard(true);
-      setState("初回設定: スプレッドシートの接続先を入力してください。", true);
+      setState("接続設定が必要です", "warn");
       return Promise.resolve(false);
     }
     if(syncing) return Promise.resolve(false);
     syncing=true;
     var q = getQueue();
     if(!silent){
-      setState(q.length ? ("未送信データ "+q.length+"件をシートへ送信中…") : "シートと同期中…", false);
+      setState(q.length ? ("未送信 "+q.length+"件を送信中…") : "同期中…", "busy");
     }
     var req = q.length ? {action:"save", batch:q} : {action:"state"};
     return callGas(req).then(function(res){
@@ -1009,17 +1370,15 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
         writeJSON(LS_STATE, rawState);
       }
       applyStateToUI();
-      setState("シート直結・同期済み（"+fmtTimeNow()+"）", false);
+      setState("同期済み "+fmtTimeNow(), "ok");
       return true;
     }).catch(function(err){
       if(err && err.code === "AUTH_FAILED"){
         openCfgCard(false);
-        setState("シークレットキーが一致しません。接続設定を確認してください。", true);
+        setState("キー不一致", "warn");
       }else{
         var qlen = getQueue().length;
-        setState(qlen
-          ? ("オフライン一時保存中（未送信 "+qlen+"件・電波が戻り次第自動送信）")
-          : "オフライン表示中（前回のキャッシュを表示しています）", qlen>0);
+        setState(qlen ? ("未送信 "+qlen+"件（自動再送待機）") : "オフライン表示", qlen>0?"warn":"busy");
       }
       return false;
     }).then(function(ok){
@@ -1030,7 +1389,6 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
 
   function enqueuePayload(entry){
     var q = getQueue();
-    // 同じ日の同じ種別の未送信データがあれば最新で置き換える
     var merged = false;
     for(var i=0;i<q.length;i++){
       if(q[i].date === entry.date){
@@ -1057,7 +1415,6 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
       if(did==="2"){
         items[ex.k]={kg:kg,reps:[],skipped:true}; any=true; return;
       }
-      /* 朝に保存済みの種目を夜に触っていない場合は、元のセット別回数をそのまま保つ */
       if(d.dataset.edited==="0" && d.dataset.orig){
         try{
           var orig=JSON.parse(d.dataset.orig);
@@ -1086,7 +1443,7 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
       setMsg("先に上の接続設定を入力してください","err");
       return;
     }
-    var btn=$("save"); btn.disabled=true; setMsg("保存中…");
+    var btn=$("save"); btn.disabled=true; setMsg("シートへ保存中…");
 
     var entry={date:today, weight:{date:today,kg:weight}};
     var savedNames=["体重"];
@@ -1103,7 +1460,7 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
     }
     if(rDid===2){
       entry.run={date:today,km:0,sec:0,skipped:true};
-      savedNames.push("ランニング（走っていない）");
+      savedNames.push("ランニング（未実施）");
     }else if(rDid===1&&rKm>0){
       entry.run={date:today,km:rKm,sec:runSec()};
       savedNames.push("ランニング");
@@ -1121,11 +1478,10 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
 
     var miss = isLift() && !items;
     var missRun = menu==="RUN" && rDid===0;
-    var warnText = miss ? "。"+menu+" はどの種目にも「やった」「未実施」が付いていないので保存していません"
-                 : missRun ? "。ランニングは「走った」「走らなかった」のどちらも押していないので保存していません"
+    var warnText = miss ? "（"+menu+" は未選択のため体重のみ保存）"
+                 : missRun ? "（ランは未選択のため体重のみ保存）"
                  : "";
 
-    // 先にローカルキューへ入れて画面も即時更新する（通信失敗時も絶対にデータを失わない）
     enqueuePayload(entry);
     dirty=false; wDirty=false; extraDirty=false; rDirty=false; mDirty=false;
     applyStateToUI();
@@ -1138,17 +1494,17 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
         writeJSON(LS_STATE, rawState);
         applyStateToUI();
       }
-      var extraWarn = (res.warnings && res.warnings.length) ? ("（注意: "+res.warnings.join(" / ")+"）") : "";
-      setMsg(savedNames.join(" と ")+" をシートに保存しました"+warnText+extraWarn, (warnText||extraWarn)?"warn":"ok");
-      setState("シート直結・同期済み（"+fmtTimeNow()+"）", false);
+      var extraWarn = (res.warnings && res.warnings.length) ? ("（"+res.warnings.join(" / ")+"）") : "";
+      setMsg(savedNames.join("・")+" を保存しました "+warnText+extraWarn, (warnText||extraWarn)?"warn":"ok");
+      setState("同期済み "+fmtTimeNow(), "ok");
     }).catch(function(err){
       if(err && err.code === "AUTH_FAILED"){
         openCfgCard(false);
-        setMsg("シークレットキーが一致しません（データは端末に保護されています）","err");
-        setState("シークレットキーを確認してください（未送信 "+getQueue().length+"件）", true);
+        setMsg("シークレットキーが一致しません（データは端末内に保護済み）","err");
+        setState("キー不一致", "warn");
       }else{
-        setMsg(savedNames.join(" と ")+" を端末に一時保存しました（電波復帰で自動送信）"+warnText,"warn");
-        setState("オフライン一時保存中（未送信 "+getQueue().length+"件・電波が戻り次第自動送信）", true);
+        setMsg(savedNames.join("・")+" を端末に一時保存しました（電波復帰で自動送信）"+warnText,"warn");
+        setState("未送信 "+getQueue().length+"件", "warn");
       }
     }).then(function(){
       btn.disabled=false;
@@ -1195,7 +1551,7 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
         $("cfgcard").hidden=true;
         setMsg("シートと接続しました","ok");
       }else{
-        $("cfg_msg").textContent="接続できませんでした。URL・シークレットキー・GAS の公開権限（「全員」）を確認してください。";
+        $("cfg_msg").textContent="接続できませんでした。URL・シークレットキー・公開権限（「全員」）を確認してください。";
       }
     });
   });
@@ -1204,13 +1560,13 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
     var c=getCfg();
     if(!c || !navigator.clipboard) return;
     navigator.clipboard.writeText(JSON.stringify(c)).then(function(){
-      $("cfg_msg").textContent="接続設定をコピーしました。ホーム画面アプリ側の「一括貼付」でそのまま取り込めます。";
+      $("cfg_msg").textContent="接続設定をコピーしました。";
     });
   });
 
   $("cfg_paste").addEventListener("click",function(){
     if(!navigator.clipboard || !navigator.clipboard.readText){
-      $("cfg_msg").textContent="このブラウザでは自動読み取りができないため、上の欄に直接貼り付けてください。";
+      $("cfg_msg").textContent="上の欄に直接貼り付けてください。";
       return;
     }
     navigator.clipboard.readText().then(function(txt){
@@ -1220,23 +1576,23 @@ textarea:focus-visible,.save:focus-visible,input:focus-visible,.dbtn:focus-visib
         if(obj && obj.url && obj.token){
           $("cfg_url").value=String(obj.url).trim();
           $("cfg_token").value=String(obj.token).trim();
-          $("cfg_msg").textContent="URL とシークレットキーを貼り付けました。「接続して保存」を押してください。";
+          $("cfg_msg").textContent="URL とキーを貼り付けました。「接続して保存」を押してください。";
           return;
         }
       }catch(_){}
       if(t.indexOf("https://script.google.com/")===0){
         $("cfg_url").value=t;
-        $("cfg_msg").textContent="URL を貼り付けました。続けてシークレットキーを入力してください。";
+        $("cfg_msg").textContent="URL を貼り付けました。";
       }else if(t){
         $("cfg_token").value=t;
         $("cfg_msg").textContent="シークレットキーを貼り付けました。";
       }
     }).catch(function(){
-      $("cfg_msg").textContent="クリップボードの読み取りが許可されませんでした。欄を長押しして貼り付けてください。";
+      $("cfg_msg").textContent="欄を長押しして貼り付けてください。";
     });
   });
 
-  /* ---- 初期描画（キャッシュから0.01秒で即時復元 → 裏でシート同期） ---- */
+  /* ---- 初期描画 ---- */
   paintHeader();
   var initMenu = autoMenuForDow(dow);
   if(initMenu) pick(initMenu); else pick(null);
