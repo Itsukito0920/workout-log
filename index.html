@@ -116,6 +116,19 @@ header h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.02em}
 .wstat .v{display:block;font-size:13px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
 .wstat .v.pos{color:var(--navy)}
 .wstat .v sub{font-size:10px;font-weight:600;color:var(--muted);bottom:0;margin-left:2px}
+.wpace{grid-column:1 / -1;background:var(--surface2);padding:8px 10px;display:flex;
+  align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.wpace .pl{display:flex;align-items:baseline;gap:6px;min-width:0}
+.wpace .pk{font-size:10px;font-weight:700;color:var(--faint);letter-spacing:.04em}
+.wpace .pv{font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap}
+.wpace .pv sub{font-size:10px;font-weight:600;color:var(--muted);bottom:0;margin-left:2px}
+.wpace .pslope{font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap}
+.wpace .pr{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-left:auto}
+.wpill{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.wpill.ok{background:var(--ok-soft);color:var(--ok)}
+.wpill.mid{background:var(--accent-soft);color:var(--accent)}
+.wpill.hi{background:var(--warn-soft);color:var(--warn)}
+.wpill.sub{background:var(--field);color:var(--muted);font-weight:700}
 
 /* ---- Segmented Menu Switch ---- */
 .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--field);
@@ -361,6 +374,14 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         <span class="k">前週差</span>
         <span class="v" id="ws_diff">—</span>
       </div>
+      <div class="wpace" id="ws_pace_row">
+        <div class="pl">
+          <span class="pk">適正目安</span>
+          <span class="pv" id="ws_ideal">—</span>
+          <span class="pslope">(+0.4/4週)</span>
+        </div>
+        <div class="pr" id="ws_ideal_diff"></div>
+      </div>
     </div>
   </section>
 
@@ -447,7 +468,10 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   var LS_CFG   = "workout_pwa_cfg_v1";
   var LS_STATE = "workout_pwa_state_v1";
   var LS_QUEUE = "workout_pwa_queue_v1";
+  var LS_W1AVG = "workout_pwa_w1avg_v1";
   var PROGRAM_START_UTC = Date.UTC(2026, 10, 30); // 2026-11-30 (月)
+  var DEFAULT_W1_AVG = 65.98; // 第1週（11/30–12/6）確定週平均の保護用フォールバック
+  var IDEAL_SLOPE_PER_DAY = 0.4 / 28; // +0.4kg / 4週（28日）= +0.10kg / 週
 
   /* ガイド PDF (guide.html) の目標レンジと 種目別フォーム動画.md の指定動画（頭出し込み） */
   var PUSH=[
@@ -623,8 +647,51 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     });
   }
 
-  /* ---- 体重＋週平均・前週差ミニ表示 ---- */
+  /* ---- 体重＋週平均・前週差・適正目安ミニ表示 ---- */
   var cachedWeightsForStats=[];
+  function resolveWeek1Baseline(listW, curWk){
+    var w1Vals=[];
+    for(var i=0;i<listW.length;i++){
+      var item=listW[i];
+      if(!item || typeof item.kg!=="number") continue;
+      if(weekIndexOfDate(item.date)===0){
+        w1Vals.push(item.date===today && wDirty ? weight : item.kg);
+      }
+    }
+    if(curWk===0 && wDirty){
+      var hasToday=false;
+      for(var k=0;k<listW.length;k++){ if(listW[k]&&listW[k].date===today){hasToday=true;break} }
+      if(!hasToday) w1Vals.push(weight);
+    }
+    if(w1Vals.length>=6 || (curWk===0 && w1Vals.length>0)){
+      var sum=0; for(var j=0;j<w1Vals.length;j++) sum+=w1Vals[j];
+      var avg=Math.round((sum/w1Vals.length)*100)/100;
+      if(w1Vals.length>=6) writeJSON(LS_W1AVG, avg);
+      return avg;
+    }
+    var saved=readJSON(LS_W1AVG, null);
+    if(typeof saved==="number" && !isNaN(saved) && saved>0) return saved;
+    return DEFAULT_W1_AVG;
+  }
+  function calcIdealWeightForDate(dateStr, baseAvg){
+    var u=ymdToUtc(dateStr);
+    if(isNaN(u) || typeof baseAvg!=="number" || isNaN(baseAvg)) return null;
+    var daysFromStart=Math.round((u - PROGRAM_START_UTC)/86400000);
+    if(daysFromStart<0) return null;
+    // 第1週（day 0..6）平均の代表点（中央 = day 3: 12/3 木）を起点に +0.4kg/4週 の傾きで計算
+    return baseAvg + IDEAL_SLOPE_PER_DAY * (daysFromStart - 3);
+  }
+  function fmtSignedKg(diff){
+    var r=Math.round(diff*10)/10;
+    if(Math.abs(r)<0.05) return "±0.0kg";
+    return (r>0?"+":"")+r.toFixed(1)+"kg";
+  }
+  function paceToneClass(diff){
+    var ad=Math.abs(diff);
+    if(ad<=0.25) return "ok";
+    if(diff>0.55 || diff<-0.50) return "hi";
+    return "mid";
+  }
   function drawW(){
     $("wval").textContent=weight.toFixed(1);
     paintWeightStats();
@@ -645,28 +712,39 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     }
 
     var curWk = weekIndexOfDate(today);
+    var idealBox = $("ws_ideal");
+    var idealDiffBox = $("ws_ideal_diff");
     if(curWk < 0){
       $("ws_avg").textContent = "—";
       $("ws_diff").textContent = "—";
+      if(idealBox) idealBox.textContent = "—";
+      if(idealDiffBox) idealDiffBox.innerHTML = "";
       return;
     }
-    var curVals = [], prevVals = [];
+    var baseW1 = resolveWeek1Baseline(listW, curWk);
+    var idealToday = calcIdealWeightForDate(today, baseW1);
+
+    var curVals = [], curIdeals = [], prevVals = [];
     for(var j=0;j<listW.length;j++){
       var w = listW[j];
       if(!w || typeof w.kg!=="number") continue;
       var wk = weekIndexOfDate(w.date);
       if(wk === curWk){
         curVals.push(w.date===today && wDirty ? weight : w.kg);
+        var idW = calcIdealWeightForDate(w.date, baseW1);
+        if(idW!==null) curIdeals.push(idW);
       }else if(wk === curWk - 1){
         prevVals.push(w.kg);
       }
     }
     if(!hasTodaySaved && wDirty){
       curVals.push(weight);
+      if(idealToday!==null) curIdeals.push(idealToday);
     }
+    var avgC = null;
     if(curVals.length){
       var sumC=0; for(var a=0;a<curVals.length;a++) sumC+=curVals[a];
-      var avgC = Math.round((sumC/curVals.length)*100)/100;
+      avgC = Math.round((sumC/curVals.length)*100)/100;
       $("ws_avg").innerHTML = avgC.toFixed(1) + "<sub>kg</sub>";
       if(prevVals.length){
         var sumP=0; for(var b=0;b<prevVals.length;b++) sumP+=prevVals[b];
@@ -680,6 +758,35 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     }else{
       $("ws_avg").textContent = "未計測";
       $("ws_diff").textContent = "—";
+    }
+
+    if(idealBox && idealDiffBox){
+      if(idealToday!==null){
+        idealBox.innerHTML = idealToday.toFixed(1) + "<sub>kg</sub>";
+        var diffToday = weight - idealToday;
+        idealDiffBox.innerHTML = "";
+        if(curVals.length>=2 && avgC!==null && curIdeals.length){
+          var sumId=0; for(var c=0;c<curIdeals.length;c++) sumId+=curIdeals[c];
+          var avgIdealC = sumId/curIdeals.length;
+          var diffAvg = avgC - avgIdealC;
+          var pSub = document.createElement("span");
+          pSub.className = "wpill sub";
+          pSub.textContent = "今日 " + fmtSignedKg(diffToday);
+          var pMain = document.createElement("span");
+          pMain.className = "wpill " + paceToneClass(diffAvg);
+          pMain.textContent = "週平均 " + fmtSignedKg(diffAvg);
+          idealDiffBox.appendChild(pSub);
+          idealDiffBox.appendChild(pMain);
+        }else{
+          var pSingle = document.createElement("span");
+          pSingle.className = "wpill " + paceToneClass(diffToday);
+          pSingle.textContent = "適正比 " + fmtSignedKg(diffToday);
+          idealDiffBox.appendChild(pSingle);
+        }
+      }else{
+        idealBox.textContent = "—";
+        idealDiffBox.innerHTML = "";
+      }
     }
   }
   function bumpW(d){wDirty=true;weight=Math.round((weight+d)*10)/10;if(weight<30)weight=30;if(weight>150)weight=150;drawW()}
