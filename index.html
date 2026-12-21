@@ -501,8 +501,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       goal:"目標 8-12回×3",vid:"https://m.youtube.com/shorts/QQ_oUqETD-g?ra=m"},
     {k:"face",n:"フェイスプル",muscle:"三角筋後部（肩の後ろ）",step:0.5,sets:4,init:14,rep:12,repMin:15,repMax:20,
       goal:"目標 15-20回×4",vid:"https://youtu.be/q4WLlXVIEmE"},
-    {k:"side",n:"サイドレイズ",muscle:"三角筋中部（肩の横幅）",step:0.5,sets:4,init:4,rep:12,repMin:12,repMax:15,
-      goal:"目標 15回×4",vid:"https://youtu.be/-bvP-lzw6X0"},
+    {k:"side",n:"サイドレイズ",muscle:"三角筋中部（肩の横幅）",step:0.5,sets:4,init:4,rep:12,repMin:12,repMax:20,
+      goal:"目標 12-20回×4",vid:"https://youtu.be/-bvP-lzw6X0"},
     {k:"ezcurl",n:"EZバーカール（バー込）",muscle:"上腕二頭筋",step:0.5,sets:3,init:17.5,rep:12,repMin:8,repMax:12,
       goal:"目標 8-12回×3",vid:"https://youtu.be/fVCfNaqsNi8"},
     {k:"hammer",n:"ハンマーカール",muscle:"上腕筋（二頭の下）・腕橈骨筋",step:0.5,sets:3,init:7,rep:10,repMin:10,repMax:12,
@@ -532,7 +532,10 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   var rawState={weights:[],sessions:[],runs:[],monthly:[],targets:{PUSH:{},PULL:{}}};
   var targets={PUSH:{},PULL:{}};
   var menu=null, weight=65.0;
+  var SHARED_EX={side:true}; // PUSH / PULL を分けずに直近の記録を引き継ぐ種目
   var last={PUSH:null,PULL:null};
+  var lastItems={PUSH:{},PULL:{},ANY:{}};
+  var lastDoneItems={PUSH:{},PULL:{},ANY:{}};
   var mine={PUSH:null,PULL:null};
   var dirty=false, wDirty=false, extraDirty=false;
 
@@ -798,12 +801,21 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   function isLift(){ return menu==="PUSH"||menu==="PULL" }
   function list(){return menu==="PUSH"?PUSH:menu==="PULL"?PULL:[]}
   function prevOf(ex){
-    var s=last[menu]; if(!s||!s.items) return null;
-    return s.items[ex.k]||null;
+    if(!isLift()||!ex) return null;
+    if(SHARED_EX[ex.k]) return lastItems.ANY[ex.k]||null;
+    return (lastItems[menu]&&lastItems[menu][ex.k])||null;
+  }
+  function prevDoneOf(ex){
+    if(!isLift()||!ex) return null;
+    if(SHARED_EX[ex.k]) return lastDoneItems.ANY[ex.k]||null;
+    return (lastDoneItems[menu]&&lastDoneItems[menu][ex.k])||null;
   }
   function baseOf(ex){
-    var s=mine[menu]||last[menu]; if(!s||!s.items) return null;
-    return s.items[ex.k]||null;
+    var m=mineOf(ex);
+    if(m&&!m.skipped) return m;
+    var pd=prevDoneOf(ex);
+    if(pd) return pd;
+    return m||prevOf(ex)||null;
   }
   function mineOf(ex){
     var s=mine[menu]; if(!s||!s.items) return null;
@@ -811,7 +823,12 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   }
   function targetOf(ex){
     var mMap = targets && targets[menu];
-    return (mMap && mMap[ex.k]) ? mMap[ex.k] : null;
+    if(mMap && mMap[ex.k]) return mMap[ex.k];
+    if(ex && SHARED_EX[ex.k] && targets){
+      var other = menu==="PUSH" ? targets.PULL : targets.PUSH;
+      if(other && other[ex.k]) return other[ex.k];
+    }
+    return null;
   }
   function fmtCircuit(ex,it){
     return (ex.steps||[]).map(function(s,i){
@@ -1428,11 +1445,27 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 
     mine={PUSH:null,PULL:null};
     last={PUSH:null,PULL:null};
+    lastItems={PUSH:{},PULL:{},ANY:{}};
+    lastDoneItems={PUSH:{},PULL:{},ANY:{}};
     st.sessions.forEach(function(v){
       rows.push({date:v.date,kind:"s",menu:v.menu||"",text:fmtSession(v)});
       if(!v.menu) return;
-      if(v.date===today){ if(!mine[v.menu]) mine[v.menu]=v; }
-      else if(v.date<today && !last[v.menu]){ last[v.menu]=v; }
+      if(v.date===today){
+        if(!mine[v.menu]) mine[v.menu]=v;
+      }else if(v.date<today){
+        if(!last[v.menu]) last[v.menu]=v;
+        var its=v.items||{};
+        Object.keys(its).forEach(function(k){
+          var it=its[k];
+          if(!it) return;
+          if(lastItems[v.menu]&&!lastItems[v.menu][k]) lastItems[v.menu][k]=it;
+          if(!lastItems.ANY[k]) lastItems.ANY[k]=it;
+          if(!it.skipped){
+            if(lastDoneItems[v.menu]&&!lastDoneItems[v.menu][k]) lastDoneItems[v.menu][k]=it;
+            if(!lastDoneItems.ANY[k]) lastDoneItems.ANY[k]=it;
+          }
+        });
+      }
     });
 
     rows.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
