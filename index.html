@@ -503,8 +503,9 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       goal:"目標 15-20回×4",vid:"https://youtu.be/q4WLlXVIEmE"},
     {k:"side",n:"サイドレイズ",muscle:"三角筋中部（肩の横幅）",step:0.5,sets:4,init:4,rep:12,repMin:12,repMax:20,
       goal:"目標 12-20回×4",vid:"https://youtu.be/-bvP-lzw6X0"},
-    {k:"ezcurl",n:"EZバーカール（バー込）",muscle:"上腕二頭筋",step:0.5,sets:3,init:17.5,rep:12,repMin:8,repMax:12,
-      goal:"目標 8-12回×3",vid:"https://youtu.be/fVCfNaqsNi8"},
+    {k:"ezcurl",n:"インクラインダンベルカール",muscle:"上腕二頭筋（長頭ストレッチ）",step:0.5,sets:3,init:7,rep:10,repMin:8,repMax:12,
+      since:"2026-12-23",oldName:"EZバーカール（バー込）",
+      goal:"目標 8-12回×3 ・ 片手重量",vid:"https://youtu.be/jzxGqvjIL90"},
     {k:"hammer",n:"ハンマーカール",muscle:"上腕筋（二頭の下）・腕橈骨筋",step:0.5,sets:3,init:7,rep:10,repMin:10,repMax:12,
       goal:"目標 10-12回×3 ・ 台に上腕",vid:"https://youtu.be/jzxGqvjIL90?t=199"}
   ];
@@ -800,6 +801,9 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   /* ---- 種目リスト＆進捗＆見出しサマリ ---- */
   function isLift(){ return menu==="PUSH"||menu==="PULL" }
   function list(){return menu==="PUSH"?PUSH:menu==="PULL"?PULL:[]}
+  function exNameForDate(ex, dateStr){
+    return (ex && ex.since && ex.oldName && dateStr && dateStr < ex.since) ? ex.oldName : (ex ? ex.n : "");
+  }
   function prevOf(ex){
     if(!isLift()||!ex) return null;
     if(SHARED_EX[ex.k]) return lastItems.ANY[ex.k]||null;
@@ -1344,11 +1348,12 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     var defs=s.menu==="PUSH"?PUSH:PULL;
     defs.forEach(function(ex){
       var it=s.items&&s.items[ex.k]; if(!it) return;
-      if(it.skipped){ parts.push(ex.n+" 未実施"); return }
-      if(isCircuit(ex,it)){ parts.push(ex.n+" "+fmtCircuit(ex,it)); return }
+      var nm=exNameForDate(ex, s.date);
+      if(it.skipped){ parts.push(nm+" 未実施"); return }
+      if(isCircuit(ex,it)){ parts.push(nm+" "+fmtCircuit(ex,it)); return }
       var r=(it.reps||[]).filter(function(x){return x>0});
       if(!r.length) return;
-      parts.push(ex.n+" "+(it.kg>0?it.kg+"kg ":"")+fmtRepSummary(r));
+      parts.push(nm+" "+(it.kg>0?it.kg+"kg ":"")+fmtRepSummary(r));
     });
     return parts.length?parts.join(" ／ "):"（記録なし）";
   }
@@ -1447,6 +1452,9 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     last={PUSH:null,PULL:null};
     lastItems={PUSH:{},PULL:{},ANY:{}};
     lastDoneItems={PUSH:{},PULL:{},ANY:{}};
+    var exSince={PUSH:{},PULL:{}};
+    PUSH.forEach(function(e){ if(e.since) exSince.PUSH[e.k]=e.since });
+    PULL.forEach(function(e){ if(e.since) exSince.PULL[e.k]=e.since });
     st.sessions.forEach(function(v){
       rows.push({date:v.date,kind:"s",menu:v.menu||"",text:fmtSession(v)});
       if(!v.menu) return;
@@ -1458,6 +1466,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         Object.keys(its).forEach(function(k){
           var it=its[k];
           if(!it) return;
+          var sc=exSince[v.menu]&&exSince[v.menu][k];
+          if(sc && today>=sc && v.date<sc) return;
           if(lastItems[v.menu]&&!lastItems[v.menu][k]) lastItems[v.menu][k]=it;
           if(!lastItems.ANY[k]) lastItems.ANY[k]=it;
           if(!it.skipped){
