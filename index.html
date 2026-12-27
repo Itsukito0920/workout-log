@@ -267,7 +267,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 .extra textarea{flex:1;resize:vertical;min-height:42px}
 #runwrap{margin-top:14px}
 
-/* ---- Recent History ---- */
+/* ---- Recent History & Cancel Controls ---- */
 .log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
 .log li{display:flex;gap:9px;align-items:baseline;font-size:12.5px;border-top:1px solid var(--line);padding-top:9px}
 .log li:first-child{border-top:0;padding-top:0}
@@ -276,7 +276,15 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   background:var(--navy);color:var(--navy-ink);flex:0 0 auto;min-width:42px;text-align:center}
 .log .tag.w{background:var(--accent);color:#fff}
 .log .tag.r{background:var(--ok);color:#fff}
-.log .bd{color:var(--ink);min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.log .bd{color:var(--ink);min-width:0;overflow-wrap:anywhere;line-height:1.45;flex:1 1 auto}
+.delchip{flex:0 0 auto;padding:3px 8px;border-radius:7px;border:1px solid var(--line);
+  background:var(--field);color:var(--muted);font:700 11px var(--sans);cursor:pointer;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;white-space:nowrap}
+.delchip:active{background:var(--warn-soft);border-color:var(--warn);color:var(--warn);transform:scale(.96)}
+.clearwrap{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;justify-content:flex-end}
+.clearbtn{padding:7px 12px;border-radius:9px;border:1px solid var(--warn);background:var(--warn-soft);
+  color:var(--warn);font:700 12px var(--sans);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.clearbtn:active{transform:scale(.97)}
 .empty{color:var(--muted);font-size:12.5px}
 
 /* ---- Connection Config ---- */
@@ -354,7 +362,10 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   <section class="card">
     <div class="cardhead">
       <h2>朝の体重</h2>
-      <span style="font-size:11px;color:var(--faint);font-weight:600">起床後・トイレ後・朝食前</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--faint);font-weight:600">起床後・トイレ後・朝食前</span>
+        <button type="button" class="delchip" id="clearweight" hidden>取消</button>
+      </div>
     </div>
     <div class="wt">
       <button class="rnd" id="wdn" type="button" aria-label="0.1kg 減らす">−</button>
@@ -428,7 +439,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         <div class="progskip" id="progskip" style="width:0%"></div>
       </div>
       <div class="helpbox" id="lifthint" hidden>
-        種目を押して開き、<strong>重量・回数・セット数</strong>を − / + で合わせます（長押しで高速送り）。数字を動かすと自動で<strong>「やった」</strong>になります。前回と同じ数字で通した種目は開いて「やった」を押すだけ。できなかった種目は<strong>「未実施」</strong>を押します。どちらも押していない種目は保存されません。
+        種目を押して開き、<strong>重量・回数・セット数</strong>を − / + で合わせます（長押しで高速送り）。数字を動かすと自動で<strong>「やった」</strong>になります。前回と同じ数字で通した種目は開いて「やった」を押すだけ。できなかった種目は<strong>「未実施」</strong>を押します。どちらも押していない種目は保存されません。誤って保存した記録は、種目の選択をすべて外して保存するか、下の<strong>「記録を取り消す」</strong>・履歴の<strong>「取消」</strong>から消去できます。
       </div>
     </div>
 
@@ -442,6 +453,9 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <div class="row" id="runbox"></div>
       <div class="hint" id="rpace">ペース —</div>
       <div class="hint" id="rhint">走った日だけ入力する。走らなかった日は「走らなかった」を押す</div>
+    </div>
+    <div class="clearwrap" id="clearwrap" hidden>
+      <button type="button" class="clearbtn" id="clearmenu"></button>
     </div>
   </section>
 
@@ -538,7 +552,24 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   var lastItems={PUSH:{},PULL:{},ANY:{}};
   var lastDoneItems={PUSH:{},PULL:{},ANY:{}};
   var mine={PUSH:null,PULL:null};
+  var wTodaySaved=null;
   var dirty=false, wDirty=false, extraDirty=false;
+
+  function hasSessionContent(s){
+    if(!s || s.clear) return false;
+    var its=s.items||{};
+    var ks=Object.keys(its);
+    for(var i=0;i<ks.length;i++){
+      var it=its[ks[i]];
+      if(!it) continue;
+      if(it.skipped) return true;
+      var r=(it.reps||[]).filter(function(x){return Number(x)>0});
+      if(r.length>0) return true;
+    }
+    if(typeof s.minutes==="number" && s.minutes>0) return true;
+    if(s.note && String(s.note).trim().length>0) return true;
+    return false;
+  }
 
   /* ---- localStorage ---- */
   function readJSON(k,fallback){
@@ -907,12 +938,33 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     });
     $("progcnt").textContent = doneCnt+" / "+total+" 完了";
     var rem = total - doneCnt - skipCnt;
-    $("progsub").textContent = skipCnt>0 ? ("（未実施 "+skipCnt+"）") : (rem===0 && total>0 ? "オールクリア！" : "");
+    var hadSaved = !!(mine[menu] && hasSessionContent(mine[menu]));
+    $("progsub").textContent = skipCnt>0
+      ? ("（未実施 "+skipCnt+"）")
+      : (doneCnt===0 && hadSaved
+          ? "（このまま保存で記録取消）"
+          : (rem===0 && total>0 ? "オールクリア！" : ""));
     var pctDone = total ? Math.round((doneCnt/total)*1000)/10 : 0;
     var pctSkip = total ? Math.round((skipCnt/total)*1000)/10 : 0;
     $("progfill").style.width = pctDone+"%";
     $("progfill").className = "progfill"+(doneCnt===total && total>0 ? " all" : "");
     $("progskip").style.width = pctSkip+"%";
+    updateClearMenuBtn();
+  }
+
+  function updateClearMenuBtn(){
+    var wrap=$("clearwrap"), btn=$("clearmenu");
+    if(!wrap||!btn) return;
+    var dLabel = today.slice(5).replace("-","/");
+    if(isLift() && mine[menu] && hasSessionContent(mine[menu])){
+      btn.textContent = dLabel+" の "+menu+" 記録を取り消す";
+      wrap.hidden = false;
+    }else if(menu==="RUN" && runs[today]){
+      btn.textContent = dLabel+" のラン記録を取り消す";
+      wrap.hidden = false;
+    }else{
+      wrap.hidden = true;
+    }
   }
 
   function stepper(o){
@@ -1183,6 +1235,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     $("progwrap").hidden = !isLift();
     $("pickhint").hidden = !!menu;
     drawEx();
+    updateClearMenuBtn();
   }
   $("mPUSH").addEventListener("click",function(){pick("PUSH")});
   $("mPULL").addEventListener("click",function(){pick("PULL")});
@@ -1277,6 +1330,12 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       x.classList.toggle("dim",v===2);
     });
     paintPace();
+    var h=$("rhint");
+    if(h && runs[today]){
+      if(v===0 && rDirty) h.textContent="このまま保存すると、この日のラン記録を取り消します";
+      else if(runs[today].skipped && !rDirty) h.textContent="この日は「走らなかった」で記録済み";
+      else h.textContent="この日のぶんは記録済み。直して保存すればシートが更新される";
+    }
   }
   function rtouch(){ rDirty=true; if(rDid===0) setRDid(1) }
   function secOf(r){
@@ -1340,6 +1399,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     else if(r0) h.textContent="この日のぶんは記録済み。直して保存すればシートが更新される";
     else if(rLast) h.textContent="前回 "+rLast.km.toFixed(2)+"km ／ "+fmtHMS(secOf(rLast))+"（"+(rLast.date||"").slice(5).replace("-","/")+"）が初期値。走った日は「走った」を押す";
     else h.textContent="走った日だけ入力する。−/+ は長押しで速く動く";
+    updateClearMenuBtn();
   }
 
   /* ---- 最近の記録 ---- */
@@ -1366,10 +1426,17 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     }
     rows.slice(0,12).forEach(function(r){
       var li=document.createElement("li");
-      var dt=document.createElement("span"); dt.className="dt"; dt.textContent=r.date.slice(5).replace("-","/");
+      var dispDate=r.date.slice(5).replace("-","/");
+      var dt=document.createElement("span"); dt.className="dt"; dt.textContent=dispDate;
       var tg=document.createElement("span"); tg.className="tag"+(r.kind==="w"?" w":r.kind==="r"?" r":""); tg.textContent=r.kind==="w"?"体重":r.kind==="r"?"RUN":r.menu;
       var bd=document.createElement("span"); bd.className="bd"; bd.textContent=r.text;
-      li.appendChild(dt); li.appendChild(tg); li.appendChild(bd); ul.appendChild(li);
+      var del=document.createElement("button"); del.type="button"; del.className="delchip"; del.textContent="取消";
+      var kindLabel = r.kind==="w" ? ("体重（"+r.text+"）") : r.kind==="r" ? "ラン" : r.menu;
+      del.setAttribute("aria-label", dispDate+" の "+kindLabel+" を取り消す");
+      del.addEventListener("click",function(){
+        confirmAndCancelRecord(r.kind, r.date, r.menu, kindLabel);
+      });
+      li.appendChild(dt); li.appendChild(tg); li.appendChild(bd); li.appendChild(del); ul.appendChild(li);
     });
   }
 
@@ -1384,13 +1451,21 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 
     var q = getQueue();
     q.forEach(function(entry){
+      if(entry.clearWeight){
+        st.weights = st.weights.filter(function(x){ return x.date !== entry.clearWeight.date });
+      }
       if(entry.weight){
         st.weights = st.weights.filter(function(x){ return x.date !== entry.weight.date });
         st.weights.unshift(entry.weight);
       }
       if(entry.session){
         st.sessions = st.sessions.filter(function(x){ return !(x.date===entry.session.date && x.menu===entry.session.menu) });
-        st.sessions.unshift(entry.session);
+        if(!entry.session.clear && hasSessionContent(entry.session)){
+          st.sessions.unshift(entry.session);
+        }
+      }
+      if(entry.clearRun){
+        st.runs = st.runs.filter(function(x){ return x.date !== entry.clearRun.date });
       }
       if(entry.run){
         st.runs = st.runs.filter(function(x){ return x.date !== entry.run.date });
@@ -1401,6 +1476,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         st.monthly.unshift(entry.monthly);
       }
     });
+    st.sessions = st.sessions.filter(hasSessionContent);
     st.weights.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0 });
     st.sessions.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0 });
     st.runs.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0 });
@@ -1439,6 +1515,10 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       else if(v.date<today && !wPrev){ wPrev=v; }
     });
     if(!wDirty && (wToday||wPrev)){ weight=(wToday||wPrev).kg; }
+    else if(!wDirty){ weight=65.0; }
+    wTodaySaved = wToday;
+    var cwBtn = $("clearweight");
+    if(cwBtn) cwBtn.hidden = !wToday;
     drawW();
 
     st.runs.forEach(function(v){
@@ -1456,6 +1536,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     PUSH.forEach(function(e){ if(e.since) exSince.PUSH[e.k]=e.since });
     PULL.forEach(function(e){ if(e.since) exSince.PULL[e.k]=e.since });
     st.sessions.forEach(function(v){
+      if(!hasSessionContent(v)) return;
       rows.push({date:v.date,kind:"s",menu:v.menu||"",text:fmtSession(v)});
       if(!v.menu) return;
       if(v.date===today){
@@ -1481,6 +1562,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     rows.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
     drawLog(rows);
     if(dirty) paintPrev(); else drawEx();
+    updateClearMenuBtn();
   }
 
   /* ---- GAS API 通信 ---- */
@@ -1567,10 +1649,31 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     var merged = false;
     for(var i=0;i<q.length;i++){
       if(q[i].date === entry.date){
-        if(entry.weight) q[i].weight = entry.weight;
-        if(entry.session) q[i].session = entry.session;
-        if(entry.run) q[i].run = entry.run;
-        if(entry.monthly) q[i].monthly = entry.monthly;
+        if(entry.session && q[i].session && q[i].session.menu !== entry.session.menu){
+          continue;
+        }
+        if(entry.clearWeight){
+          delete q[i].weight;
+          q[i].clearWeight = entry.clearWeight;
+        }
+        if(entry.weight){
+          delete q[i].clearWeight;
+          q[i].weight = entry.weight;
+        }
+        if(entry.session){
+          q[i].session = entry.session;
+        }
+        if(entry.clearRun){
+          delete q[i].run;
+          q[i].clearRun = entry.clearRun;
+        }
+        if(entry.run){
+          delete q[i].clearRun;
+          q[i].run = entry.run;
+        }
+        if(entry.monthly){
+          q[i].monthly = entry.monthly;
+        }
         merged = true;
         break;
       }
@@ -1612,6 +1715,84 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     return any?items:null;
   }
 
+  function confirmAndCancelRecord(kind, dateStr, targetMenu, labelText){
+    if(!hasCfg()){
+      openCfgCard(true);
+      setMsg("先に上の接続設定を入力してください","err");
+      return;
+    }
+    var dispDate = dateStr.slice(5).replace("-","/");
+    var dispName = labelText || (kind==="w"?"体重":kind==="r"?"ラン":targetMenu);
+    if(!window.confirm(dispDate+" の "+dispName+" の記録を取り消しますか？（シートからも消去されます）")){
+      return;
+    }
+    var entry = {date: dateStr};
+    var needsApiV2 = false;
+    if(kind === "s" && (targetMenu==="PUSH" || targetMenu==="PULL")){
+      entry.session = {date: dateStr, menu: targetMenu, clear: true, items: {}, minutes: null, note: ""};
+      if(dateStr === today && menu === targetMenu){
+        dirty = false; extraDirty = false;
+        $("mins").value = ""; $("memo").value = "";
+      }
+    }else if(kind === "r"){
+      entry.clearRun = {date: dateStr};
+      needsApiV2 = true;
+      if(dateStr === today){ rDirty = false; rDid = 0; }
+    }else if(kind === "w"){
+      entry.clearWeight = {date: dateStr};
+      needsApiV2 = true;
+      if(dateStr === today){ wDirty = false; }
+    }else{
+      return;
+    }
+
+    var btn = $("save"); btn.disabled = true;
+    setMsg(dispDate+" の "+dispName+" を取り消し中…");
+    enqueuePayload(entry);
+    applyStateToUI();
+
+    var q = getQueue();
+    callGas({action:"save", batch:q}).then(function(res){
+      setQueue([]);
+      if(res.state){
+        rawState = res.state;
+        writeJSON(LS_STATE, rawState);
+        applyStateToUI();
+      }
+      if(needsApiV2 && !res.apiVersion){
+        setMsg("体重・ランの取消にはシート側の Apps Script（Code.gs）を新バージョンに更新してください","warn");
+      }else{
+        var extraWarn = (res.warnings && res.warnings.length) ? ("（"+res.warnings.join(" / ")+"）") : "";
+        setMsg(dispDate+" の "+dispName+" を取り消しました"+extraWarn, extraWarn?"warn":"ok");
+      }
+      setState("同期済み "+fmtTimeNow(), "ok");
+    }).catch(function(err){
+      if(err && err.code === "AUTH_FAILED"){
+        openCfgCard(false);
+        setMsg("シークレットキーが一致しません（取消は端末内に保持済み）","err");
+        setState("キー不一致", "warn");
+      }else{
+        setMsg(dispDate+" の "+dispName+" の取消を端末に一時保存しました（電波復帰で自動送信）","warn");
+        setState("未送信 "+getQueue().length+"件", "warn");
+      }
+    }).then(function(){
+      btn.disabled = false;
+    });
+  }
+
+  $("clearmenu").addEventListener("click",function(){
+    if(isLift() && mine[menu] && hasSessionContent(mine[menu])){
+      confirmAndCancelRecord("s", today, menu, menu);
+    }else if(menu==="RUN" && runs[today]){
+      confirmAndCancelRecord("r", today, "RUN", "ラン");
+    }
+  });
+  $("clearweight").addEventListener("click",function(){
+    if(wTodaySaved){
+      confirmAndCancelRecord("w", today, null, "体重（"+wTodaySaved.kg.toFixed(1)+" kg）");
+    }
+  });
+
   $("save").addEventListener("click",function(){
     if(!hasCfg()){
       openCfgCard(true);
@@ -1620,10 +1801,25 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     }
     var btn=$("save"); btn.disabled=true; setMsg("シートへ保存中…");
 
-    var entry={date:today, weight:{date:today,kg:weight}};
-    var savedNames=["体重"];
-
     var items=isLift()?collect():null;
+    var hadSavedSession = isLift() && !!(mine[menu] && hasSessionContent(mine[menu]));
+    var clearingSession = hadSavedSession && !items;
+
+    var hadSavedRun = menu==="RUN" && !!runs[today];
+    var clearingRun = hadSavedRun && rDid===0;
+
+    var hasRunSave = (rDid===2) || (rDid===1 && rKm>0);
+    var isPureClear = (clearingSession || clearingRun) && !wDirty && !mDirty && !items && !hasRunSave;
+
+    var entry={date:today};
+    var savedNames=[];
+    var needsApiV2=false;
+
+    if(!isPureClear){
+      entry.weight={date:today,kg:weight};
+      savedNames.push("体重");
+    }
+
     if(items){
       var mins=parseInt($("mins").value,10);
       entry.session={
@@ -1632,6 +1828,14 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         note:$("memo").value||""
       };
       savedNames.push(menu);
+    }else if(clearingSession){
+      entry.session={
+        date:today, menu:menu, clear:true,
+        items:{}, minutes:null, note:""
+      };
+      $("mins").value="";
+      $("memo").value="";
+      savedNames.push(menu+"（取消）");
     }
     if(rDid===2){
       entry.run={date:today,km:0,sec:0,skipped:true};
@@ -1639,6 +1843,10 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     }else if(rDid===1&&rKm>0){
       entry.run={date:today,km:rKm,sec:runSec()};
       savedNames.push("ランニング");
+    }else if(clearingRun){
+      entry.clearRun={date:today};
+      needsApiV2=true;
+      savedNames.push("ランニング（取消）");
     }
     if(mDirty){
       entry.monthly={
@@ -1651,8 +1859,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       savedNames.push("サイズ測定");
     }
 
-    var miss = isLift() && !items;
-    var missRun = menu==="RUN" && rDid===0;
+    var miss = isLift() && !items && !clearingSession;
+    var missRun = menu==="RUN" && rDid===0 && !clearingRun;
     var warnText = miss ? "（"+menu+" は未選択のため体重のみ保存）"
                  : missRun ? "（ランは未選択のため体重のみ保存）"
                  : "";
@@ -1660,6 +1868,10 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     enqueuePayload(entry);
     dirty=false; wDirty=false; extraDirty=false; rDirty=false; mDirty=false;
     applyStateToUI();
+
+    var doneLabel = isPureClear
+      ? (clearingSession && !clearingRun ? (menu+" の記録を取り消しました") : clearingRun && !clearingSession ? "ランの記録を取り消しました" : (savedNames.join("・")+" を反映しました"))
+      : (savedNames.join("・")+" を保存しました ");
 
     var q = getQueue();
     callGas({action:"save", batch:q}).then(function(res){
@@ -1669,8 +1881,12 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         writeJSON(LS_STATE, rawState);
         applyStateToUI();
       }
-      var extraWarn = (res.warnings && res.warnings.length) ? ("（"+res.warnings.join(" / ")+"）") : "";
-      setMsg(savedNames.join("・")+" を保存しました "+warnText+extraWarn, (warnText||extraWarn)?"warn":"ok");
+      if(needsApiV2 && !res.apiVersion){
+        setMsg("ランの取消にはシート側の Apps Script（Code.gs）を新バージョンに更新してください","warn");
+      }else{
+        var extraWarn = (res.warnings && res.warnings.length) ? ("（"+res.warnings.join(" / ")+"）") : "";
+        setMsg(doneLabel+warnText+extraWarn, (warnText||extraWarn)?"warn":"ok");
+      }
       setState("同期済み "+fmtTimeNow(), "ok");
     }).catch(function(err){
       if(err && err.code === "AUTH_FAILED"){
